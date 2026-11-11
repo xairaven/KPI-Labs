@@ -1,0 +1,134 @@
+<mxfile host="Electron" agent="Mozilla/5.0">
+  <diagram id="xaivolt_activity" name="Activity Diagram XaiVolt">
+    <mxGraphModel dx="1347" dy="805" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="385" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="act_measure" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Вимірювання напруги на вхідному автоматі" vertex="1">
+          <mxGeometry height="50" width="200" x="300" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_voltage" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Напруга &lt; 170В&#xa;протягом 50мс?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_charge" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Чи достатньо&#xa;заряду станції?" vertex="1">
+          <mxGeometry height="80" width="140" x="330" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="act_poweroff" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#f8cecc;strokeColor=#b85450;" value="Повне знеструмлення&#xa;для безпеки" vertex="1">
+          <mxGeometry height="50" width="160" x="560" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="act_alert" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#f8cecc;strokeColor=#b85450;" value="Надсилання критичного&#xa;сповіщення" vertex="1">
+          <mxGeometry height="50" width="160" x="740" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="end_fail" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=4;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="920" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="end_fail_inner" parent="end_fail" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="18" width="18" x="6" y="6" as="geometry" />
+        </mxCell>
+        <mxCell id="fork" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;" value="" vertex="1">
+          <mxGeometry height="10" width="400" x="200" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="act_disconnect" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Розмикання контактора&#xa;міської мережі" vertex="1">
+          <mxGeometry height="60" width="160" x="220" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="act_connect" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Замикання контактора&#xa;зарядної станції" vertex="1">
+          <mxGeometry height="60" width="160" x="420" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="join" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;" value="" vertex="1">
+          <mxGeometry height="10" width="400" x="200" y="477" as="geometry" />
+        </mxCell>
+        <mxCell id="act_db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Оновлення статусу&#xa;в базі даних" vertex="1">
+          <mxGeometry height="50" width="160" x="320" y="504" as="geometry" />
+        </mxCell>
+        <mxCell id="act_event" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Генерація події&#xa;для застосунку" vertex="1">
+          <mxGeometry height="50" width="160" x="320" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="act_wait" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Перехід у режим очікування&#xa;відновлення мережі" vertex="1">
+          <mxGeometry height="50" width="200" x="300" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="end_success" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=4;fillColor=#ffffff;strokeColor=#000000;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="385" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="end_success_inner" parent="end_success" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="18" width="18" x="6" y="6" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_start_measure" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;entryX=0.5;entryY=0;" target="act_measure">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_measure_dec1" edge="1" parent="1" source="act_measure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;entryX=0.5;entryY=0;" target="dec_voltage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_dec1_measure" edge="1" parent="1" source="dec_voltage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" target="act_measure">
+          <mxGeometry relative="1" x="-0.166" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="200" />
+              <mxPoint x="240" y="115" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label_dec1_no" connectable="0" parent="edge_dec1_measure" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Ні" vertex="1">
+          <mxGeometry relative="1" x="-0.7" y="-2" as="geometry">
+            <mxPoint x="5" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_dec1_dec2" edge="1" parent="1" source="dec_voltage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="dec_charge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label_dec1_yes" connectable="0" parent="edge_dec1_dec2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Так" vertex="1">
+          <mxGeometry relative="1" x="-0.3" y="1" as="geometry">
+            <mxPoint x="14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_dec2_poweroff" edge="1" parent="1" source="dec_charge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="act_poweroff">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label_dec2_no" connectable="0" parent="edge_dec2_poweroff" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Недостатньо" vertex="1">
+          <mxGeometry relative="1" x="-0.3" y="1" as="geometry">
+            <mxPoint x="8" y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_poweroff_alert" edge="1" parent="1" source="act_poweroff" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="act_alert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_alert_end" edge="1" parent="1" source="act_alert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="end_fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_dec2_fork" edge="1" parent="1" source="dec_charge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="fork">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label_dec2_yes" connectable="0" parent="edge_dec2_fork" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Достатньо" vertex="1">
+          <mxGeometry relative="1" x="-0.3" y="1" as="geometry">
+            <mxPoint x="29" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_fork_disconnect" edge="1" parent="1" source="fork" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" target="act_disconnect">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_fork_connect" edge="1" parent="1" source="fork" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" target="act_connect">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_disconnect_join" edge="1" parent="1" source="act_disconnect" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;" target="join">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_connect_join" edge="1" parent="1" source="act_connect" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" target="join">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_join_db" edge="1" parent="1" source="join" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="act_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_db_event" edge="1" parent="1" source="act_db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="act_event">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_event_wait" edge="1" parent="1" source="act_event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="act_wait">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_wait_end" edge="1" parent="1" source="act_wait" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="end_success">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

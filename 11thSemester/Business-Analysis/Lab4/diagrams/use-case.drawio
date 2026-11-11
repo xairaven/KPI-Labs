@@ -1,0 +1,107 @@
+<mxfile host="Electron" agent="Mozilla/5.0">
+  <diagram id="xaivolt_usecase_core" name="Use Case XaiVolt Core">
+    <mxGraphModel dx="1304" dy="780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=30;" value="Система XaiVolt (Основний функціонал)" vertex="1">
+          <mxGeometry height="420" width="540" x="220" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_settings" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Налаштування параметрів резервного живлення" vertex="1">
+          <mxGeometry height="60" width="180" x="30" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_logs" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Перегляд журналу подій" vertex="1">
+          <mxGeometry height="60" width="180" x="40" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_auth" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Авторизація користувача" vertex="1">
+          <mxGeometry height="60" width="180" x="320" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_monitor" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Моніторинг напруги мережі" vertex="1">
+          <mxGeometry height="60" width="180" x="320" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_anomaly" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Запис аномалії напруги в журнал" vertex="1">
+          <mxGeometry height="60" width="180" x="30" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_switch" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Автоматичне перемикання реле" vertex="1">
+          <mxGeometry height="60" width="180" x="290" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_emergency" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Аварійне знеструмлення (розряджена батарея)" vertex="1">
+          <mxGeometry height="60" width="180" x="30" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_push" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Відправка push-сповіщень" vertex="1">
+          <mxGeometry height="60" width="180" x="320" y="344" as="geometry" />
+        </mxCell>
+        <mxCell id="inc_settings_auth" edge="1" parent="boundary" source="uc_settings" style="html=1;endArrow=open;dashed=1;endSize=8;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="uc_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc_set_auth_lbl" connectable="0" parent="inc_settings_auth" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inc_logs_auth" edge="1" parent="boundary" source="uc_logs" style="html=1;endArrow=open;dashed=1;endSize=8;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="uc_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc_log_auth_lbl" connectable="0" parent="inc_logs_auth" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inc_switch_push" edge="1" parent="boundary" source="uc_switch" style="html=1;endArrow=open;dashed=1;endSize=8;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="uc_push">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc_sw_push_lbl" connectable="0" parent="inc_switch_push" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_anomaly_mon" edge="1" parent="boundary" source="uc_anomaly" style="html=1;endArrow=open;dashed=1;endSize=8;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_monitor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_anom_mon_lbl" connectable="0" parent="ext_anomaly_mon" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_emergency_switch" edge="1" parent="boundary" source="uc_emergency" style="html=1;endArrow=open;dashed=1;endSize=8;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_switch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_emerg_sw_lbl" connectable="0" parent="ext_emergency_switch" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actor_user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Користувач" vertex="1">
+          <mxGeometry height="80" width="40" x="120" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_grid" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Зовнішня&#xa;електромережа" vertex="1">
+          <mxGeometry height="80" width="40" x="800" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_controller" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Апаратний&#xa;контролер XaiVolt" vertex="1">
+          <mxGeometry height="80" width="40" x="800" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_user_settings" edge="1" parent="1" source="actor_user" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_settings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_user_logs" edge="1" parent="1" source="actor_user" style="endArrow=none;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_logs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_grid_monitor" edge="1" parent="1" source="actor_grid" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uc_monitor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_grid_switch" edge="1" parent="1" source="actor_grid" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uc_switch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_ctrl_monitor" edge="1" parent="1" source="actor_controller" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=1;entryDx=0;entryDy=0;" target="uc_monitor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_ctrl_switch" edge="1" parent="1" source="actor_controller" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uc_switch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_ctrl_push" edge="1" parent="1" source="actor_controller" style="endArrow=none;html=1;rounded=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="uc_push">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
