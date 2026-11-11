@@ -1,0 +1,58 @@
+<mxfile host="Electron" agent="Mozilla/5.0">
+  <diagram id="xaivolt_kano_map" name="Kano Map XaiVolt">
+    <mxGraphModel dx="1239" dy="741" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="label_top" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=light-dark(#325970,#8BACC0);fontSize=24;fontFamily=Helvetica;fontStyle=1" value="High Satisfaction" vertex="1">
+          <mxGeometry height="40" width="210" x="395" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="label_bottom" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;fontSize=24;fontFamily=Helvetica;fontStyle=1" value="Low Satisfaction" vertex="1">
+          <mxGeometry height="40" width="200" x="400" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="label_left" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;fontSize=24;fontFamily=Helvetica;fontStyle=1" value="Low&lt;br&gt;Implementation" vertex="1">
+          <mxGeometry height="70" width="180" x="10" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="label_right" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;fontSize=24;fontFamily=Helvetica;fontStyle=1" value="High&lt;br&gt;Implementation" vertex="1">
+          <mxGeometry height="70" width="190" x="800" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="icon_tl" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#325970;strokeColor=none;fontColor=#FFFFFF;fontSize=24;" value="⚡" vertex="1">
+          <mxGeometry height="60" width="60" x="295" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="icon_tr" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#325970;strokeColor=none;fontColor=#FFFFFF;fontSize=24;" value="📊" vertex="1">
+          <mxGeometry height="60" width="60" x="645" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="icon_bl" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#325970;strokeColor=none;fontColor=#FFFFFF;fontSize=24;" value="☀️" vertex="1">
+          <mxGeometry height="60" width="60" x="295" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="icon_br" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#325970;strokeColor=none;fontColor=#FFFFFF;fontSize=24;" value="➕" vertex="1">
+          <mxGeometry height="60" width="60" x="645" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="text_tl" parent="1" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;fontSize=14;" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;Must-be (Базові)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Автоперемикання живлення&lt;br&gt;Авторизація в застосунку&lt;br&gt;Моніторинг заряду" vertex="1">
+          <mxGeometry height="80" width="200" x="225" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="text_tr" parent="1" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;fontSize=14;" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;Performance (Продуктивні)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Керування розетками&lt;br&gt;Push-сповіщення&lt;br&gt;Статистика споживання" vertex="1">
+          <mxGeometry height="80" width="210" x="570" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="text_bl" parent="1" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;fontSize=14;" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;Delighters (Захоплюючі)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Прогноз сонячної&lt;br&gt;генерації" vertex="1">
+          <mxGeometry height="60" width="180" x="235" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="text_br" parent="1" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;fontSize=14;" value="&lt;b style=&quot;font-size: 16px;&quot;&gt;Other Features&lt;/b&gt;&lt;br&gt;&lt;br&gt;Інші вимоги" vertex="1">
+          <mxGeometry height="60" width="120" x="615" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="BO-1uwxVm5S5s2KwNysR-1" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;fontColor=#325970;strokeColor=#325970;strokeWidth=3;startArrow=classic;startFill=1;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="500" y="600" as="sourcePoint" />
+            <mxPoint x="500" y="90" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BO-1uwxVm5S5s2KwNysR-2" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;fontColor=#325970;strokeColor=#325970;strokeWidth=3;startArrow=classic;startFill=1;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="790" y="360" as="sourcePoint" />
+            <mxPoint x="200" y="360" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
