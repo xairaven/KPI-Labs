@@ -22,3 +22,6 @@
 [submodule "11thSemester/Mobile-Systems-Design/project"]
 	path = 11thSemester/Mobile-Systems-Design/project
 	url = https://github.com/xairaven/KPI-DSSMD
+[submodule "11thSemester/Design-Distributed-Systems/project"]
+	path = 11thSemester/Design-Distributed-Systems/project
+	url = https://github.com/xairaven/KPI-DSSMD

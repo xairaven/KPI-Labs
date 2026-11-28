@@ -90,3 +90,5 @@ X | CUDA | [Технології графічного процесінгу](./10
 X | C, AVR Assembly | [Технології та методика програмування вбудованих систем](./10thSemester/Embedded/)
 XI | draw.io | [Бізнес-аналіз в ІТ](./11thSemester/Business-Analysis/)
 XI | Rust, TypeScript | [Проектування програмних систем для мобільних пристроїв](./11thSemester/Mobile-Systems-Design/)
+XI | Rust, PostgreSQL | [Проектування розподілених систем](./11thSemester/Design-Distributed-Systems/)
+
