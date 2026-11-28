@@ -19,3 +19,6 @@
 [submodule "10thSemester/Parallel-Programming/Project2/project"]
 	path = 10thSemester/Parallel-Programming/Project2/project
 	url = https://github.com/xairaven/xaichat
+[submodule "11thSemester/Mobile-Systems-Design/project"]
+	path = 11thSemester/Mobile-Systems-Design/project
+	url = https://github.com/xairaven/KPI-DSSMD
