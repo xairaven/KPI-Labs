@@ -18,6 +18,6 @@
 
 Технічний стек | Дисципліна | Англійською
 -------------- | ---------- | -----------------
-draw.io | [Бізнес-аналіз в ІТ](./Business-Analysis/) | IT Business Analysis
+draw.io, Jira, Figma | [Бізнес-аналіз в ІТ](./Business-Analysis/) | IT Business Analysis
 Rust, TypeScript, React | [Проектування програмних систем для мобільних пристроїв](./Mobile-Systems-Design/) | Designing Software Systems for Mobile Devices
 Rust, PostgreSQL | [Проектування розподілених систем](./Design-Distributed-Systems/) | Design of Distributed Systems
