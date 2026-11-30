@@ -1,0 +1,627 @@
+\documentclass[14pt, a4paper]{extreport}
+
+\usepackage{kpi-lab}
+\input{data}
+
+\begin{document}
+	\pagenumbering{gobble}
+	
+	\begin{titlepage}
+		\begin{center}
+			\normalsize
+			Національний технічний університет України\\
+			«Київський політехнічний інститут імені Ігоря Сікорського» \\[0.5em]
+			Факультет інформатики та обчислювальної техніки\\
+			Кафедра обчислювальної техніки
+			
+			\vfill
+			
+			{\large \textbf{ЗВІТ}\\[0.5em]}
+			{з лабораторної роботи №\LabNumber \\}
+			{з дисципліни <<\CourseTitle>>}
+			
+			\vspace{2em}
+			
+			{\textbf{<<\Topic>>}}
+			
+			\vspace{1em}
+			
+			{\textbf{Варіант -- \Variant}}
+			
+			\vfill
+			
+			\begin{flushright}
+				Виконав: \\ студент \CourseNumber{} курсу, групи \StudentGroup \\
+				\StudentName \\[1em]
+				Перевірив: \\ \Teacher
+			\end{flushright}
+			
+			\vfill
+			
+			\begin{flushright}
+				Дата здачі: \DTMtoday
+			\end{flushright}
+			
+			\vspace{5em}
+			КИЇВ -- \ReportYear
+		\end{center}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{2}
+	
+	\subsection*{Загальне завдання} 
+	
+	Реалізація моніторингу в Battlefield Management System:
+	
+	\begin{itemize}
+		\item Перевірка -- чи не перетнув Hive (чи один з дронів в mesh-мережі) зону дії РЕБ;
+		
+		\item Перевiрка -- чи не знаходяться 2 Hive надо близько один до одного і генерування команди на переміщення одному з них;
+		
+		\item Збереження і відтворення статусу.
+	\end{itemize}
+	
+	Система призначена для моделювання одночасної взаємодії з кількома роями дронів, що передбачає підключення до них, відображення їх місцеположення на інтерактивній мапі та передачу команд управління. З метою оптимізації структури мережі дронів, вона моделюється через один головний дрон (мастер-дрон).
+	
+	\image{5cm}{variant/diagram-hive}
+	
+	Архітектура рішення складається з двох основних підсистем:
+	
+	\begin{itemize}
+		\item \textbf{Центр комунікації} -- включає систему управління комунікацією, модуль візуалізації на мапі та шину даних для отримання подій із системи.
+		
+		\item \textbf{Емулятор рою дронів} (Hive 1, ... n) -- відповідає за симуляцію роботи кожного рою.
+	\end{itemize}
+	
+	\image{7.5cm}{variant/diagram-component}
+	
+	Частини системи мають комунікувати через HTTPS протокол (додатково за бажанням може бути розроблена комунікація по gRPC протоколу).
+	
+	\image{10cm}{variant/diagram-usecase}
+	
+	\textbf{Функціональні вимоги до застосунку за варіантом:} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-1 & Система BMS повинна підключатися до шини даних Communication Control та отримувати події телеметрії від системи Hive Mind. &  \\
+		\hline
+		
+		\hline
+		BMS-2 & Система BMS повинна відтворювати актуальний (фінальний) стан кожного об’єкта HiveMind на основі отриманих телеметричних подій. & Включаючи поточну позицію Hive Mind, її стан (рухається, стоїть, неактивний), факт перетину зони дії РЕБ. \\
+		\hline
+		
+		\hline
+		BMS-3 & Система BMS повинна зберігати актуальний стан об'єктів HiveMind у базі даних. & Тип бази даних визначається розробником. Модель даних стану повинна бути розроблена та задокументована в межах проєкту. \\
+		\hline
+	\end{tabular}
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-4 & Система BMS повинна отримувати та зберігати історію розміщення зон РЕБ у базі даних. & Для кожної зони необхідно фіксувати: статус активності (активна / неактивна), часові межі активності (з / по). \\
+		\hline
+		
+		\hline
+		BMS-5 & Система BMS повинна аналізувати отримані телеметричні дані для визначення, чи перетнув об’єкт HiveMind зону дії РЕБ. & Система отримує телеметрію, на основі цієї події проводиться аналіз. \\
+		\hline
+		
+		\hline
+		BMS-6 & Система BMS повинна надавати API-ендпойнти для отримання поточного стану системи та списку активних зон РЕБ & Протокол реалізації (REST API, gRPC або WebSocket) визначається розробником. \\
+		\hline
+		
+		\hline
+		BMS-7* & (Опціонально) Система BMS може реалізовувати авторизацію користувачів API-ендпойнтів. & Механізм авторизації (Basic Auth, OAuth2 тощо) визначається розробником. \\
+		\hline
+	\end{tabular} \\
+	
+	\textbf{Нефункціональні вимоги застосунку:}
+	
+	\begin{itemize}
+		\item Система має реалізовувати систему логування (в файл або \texttt{stdout}) з різними рівнями логування (\texttt{INFO}, \texttt{DEBUG}, \texttt{ERROR}, тощо). Додатковим плюсом буде реалізація системи логування і \texttt{APM} за допомогою протоколу Open Telemetry.
+		
+		\item Комунікація має бути реалізована за допомогою протоколу HTTPS (додатково можна реалізувати протокол gRPC)
+		
+		\item Додаткові бали будуть нараховані у випадку реалізації на GoLang, C++
+		або \textit{Rust}
+	\end{itemize}
+	
+	\newpage
+	
+	\subsection*{Завдання роботи}
+	
+	Реалізувати оновлення стану HiveMind та оновлення стану зон РЕБ.
+	
+	\section*{Хід роботи.}
+
+	У попередній роботі сервіс \texttt{bms-state} отримував події зі своєї черги RabbitMQ, але лише записував їх у лог. У цій роботі реалізовано механізм відтворення стану системи: \texttt{bms-state} зберігає в PostgreSQL актуальний стан кожного рою та історію зон РЕБ, самостійно виявляє неактивні рої і надає HTTP API для отримання цього стану. Робота покриває вимоги BMS-2 (крім перетину зон РЕБ, що реалізується в наступній роботі разом з BMS-5), BMS-3, BMS-4, BMS-6, а також опціональну вимогу BMS-7 -- авторизацію користувачів API.
+
+	\subsection*{Схема бази даних}
+
+	Схема описана SQL-міграціями -- файлами, які змінюють структуру бази даних і виконуються по черзі, кожен рівно один раз. Бібліотека sqlx записує виконані міграції в службову таблицю \texttt{\_sqlx\_migrations} і під час запуску сервісу застосовує лише нові. Макрос \texttt{sqlx::migrate!} вбудовує файли міграцій у бінарний файл під час компіляції, тож сервіс самостійно готує базу даних при першому запуску в будь-якому середовищі, без ручних команд і без копіювання SQL-файлів у контейнер.
+
+	До бази даних входять три таблиці:
+
+	\begin{itemize}
+		\item \texttt{hives} -- поточний стан кожного рою, один рядок на рій. Це проєкція: не журнал усіх подій, а <<фінальна картина>>, яку оновлює кожна подія (BMS-2, BMS-3);
+		\item \texttt{ew\_zones} -- історія зон РЕБ, один рядок на зону (BMS-4);
+		\item \texttt{processed\_events} -- ідентифікатори вже застосованих подій для захисту від повторної обробки.
+	\end{itemize}
+
+	Для статусу рою розглядалися три способи зберігання: текстове поле з обмеженням \texttt{CHECK}, окрема довідкова таблиця статусів із зовнішнім ключем і перелічуваний тип PostgreSQL (\texttt{ENUM}). Довідкова таблиця компактна, але вимагає з'єднання (\texttt{JOIN}) у кожному запиті, а в сирих даних замість слова видно число. Її перевага -- можливість додавати значення без зміни схеми -- тут не працює, бо кожен статус однаково має підтримуватися в коді. Обрано тип \texttt{ENUM}: значення займає 4 байти, читається як слово, а СУБД не дозволяє записати недопустиме значення.
+
+	\begin{minted}{postgresql}
+		-- moving / stopped: decided by BMS from position changes, not from the hive's own report.
+		-- inactive: no telemetry for too long. disconnected: Communication Control dropped the hive.
+		CREATE TYPE hive_status AS ENUM ('moving', 'stopped', 'inactive', 'disconnected');
+
+		-- State as reported by the hive itself (not fully reliable).
+		CREATE TYPE reported_state AS ENUM ('stop', 'move', 'error', 'unknown');
+
+		CREATE TABLE hives (
+		    hive_id           TEXT PRIMARY KEY,
+		    status            hive_status NOT NULL,
+		    latitude          DOUBLE PRECISION,
+		    longitude         DOUBLE PRECISION,
+		    speed             DOUBLE PRECISION,
+		    height            DOUBLE PRECISION,
+		    reported_state    reported_state,
+		    last_telemetry_at TIMESTAMPTZ,
+		    last_seen_at      TIMESTAMPTZ NOT NULL,
+		    connected_at      TIMESTAMPTZ NOT NULL
+		);
+	\end{minted}
+
+	Ключові рішення щодо таблиці \texttt{hives}:
+
+	\begin{itemize}
+		\item Статус рою (\texttt{status}) визначає BMS за зміною координат, а повідомлений роєм стан (\texttt{reported\_state}) зберігається лише для довідки. У першій роботі з'ясовано, що нерухомий рій може повідомляти стан \texttt{Move}.
+		\item Координати можуть бути \texttt{NULL}: після підключення і до першої телеметрії позиція рою невідома. Чесне <<невідомо>> краще за вигадані нульові координати.
+		\item \texttt{last\_telemetry\_at} -- час телеметрії, яку відображає рядок. Він дозволяє не перезаписувати свіжу позицію старою, якщо повідомлення надійдуть не по порядку.
+		\item \texttt{last\_seen\_at} -- коли BMS востаннє отримав будь-яку подію про рій. На ньому побудовано виявлення неактивних роїв.
+	\end{itemize}
+
+	\begin{minted}{postgresql}
+		CREATE TABLE ew_zones (
+		    zone_id     UUID PRIMARY KEY,
+		    latitude    DOUBLE PRECISION NOT NULL,
+		    longitude   DOUBLE PRECISION NOT NULL,
+		    radius_km   DOUBLE PRECISION NOT NULL CHECK (radius_km > 0),
+		    active_from TIMESTAMPTZ NOT NULL,
+		    active_to   TIMESTAMPTZ,
+		    CHECK (active_to IS NULL OR active_to >= active_from)
+		);
+
+		CREATE INDEX ew_zones_active ON ew_zones (active_to) WHERE active_to IS NULL;
+
+		CREATE TABLE processed_events (
+		    event_id     UUID PRIMARY KEY,
+		    processed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+		);
+	\end{minted}
+
+	\newpage
+
+	Вимога BMS-4 передбачає для кожної зони статус активності та часові межі <<з / по>>. Межами є \texttt{active\_from} і \texttt{active\_to}, а статус не зберігається окремо, а виводиться з них: зона активна, поки \texttt{active\_to} дорівнює \texttt{NULL}. Так статус і межі не можуть суперечити одне одному. Частковий індекс містить лише активні зони, тож їх перелік залишається швидким навіть за великої історії.
+	
+	\image{7cm}{diagrams/er-state}
+
+	\subsection*{Підключення до бази даних}
+
+	Сервіс працює з пулом з'єднань: до п'яти відкритих з'єднань перевикористовуються різними задачами сервісу, а не відкриваються на кожен запит. Якщо PostgreSQL ще не готовий (типова ситуація при одночасному запуску контейнерів), сервіс очікує, повторюючи спробу кожні 2 секунди. Після підключення застосовуються міграції. Якщо міграцію виконати не вдалося, сервіс завершує роботу, оскільки працювати з неправильною схемою небезпечно.
+
+	\begin{minted}{rust}
+		pub async fn connect(url: &str) -> Result<PgPool, sqlx::migrate::MigrateError> {
+		    let pool = loop {
+		        match PgPoolOptions::new().max_connections(MAX_CONNECTIONS).connect(url).await {
+		            Ok(pool) => break pool,
+		            Err(error) => {
+		                warn!(%error, delay = ?RETRY_DELAY, "Database unavailable, retrying");
+		                tokio::time::sleep(RETRY_DELAY).await;
+		            },
+		        }
+		    };
+		    sqlx::migrate!("./migrations").run(&pool).await?;
+		    Ok(pool)
+		}
+	\end{minted}
+
+	Адреса бази даних задається змінною середовища \texttt{DATABASE\_URL}. За замовчуванням використовується локальна база з \texttt{infra/bms}, від імені користувача \texttt{bms\_state}, який не має доступу до бази інших сервісів.
+
+	\subsection*{Проєкція подій}
+
+	Модуль \texttt{projection} застосовує кожну подію до бази даних. Оскільки RabbitMQ гарантує доставку щонайменше один раз (at-least-once), та сама подія може надійти повторно. Захист від повторної обробки неможливо реалізувати ні в RabbitMQ, ні в спільному коді отримання повідомлень: позначка <<подію оброблено>> і сама зміна стану мають зберігатися атомарно. Інакше збій між ними призвів би або до втрати події, або до її подвійного застосування. Тому кожна подія застосовується в одній транзакції разом із записом її ідентифікатора:
+
+	\begin{minted}{rust}
+		pub async fn apply(pool: &PgPool, envelope: &Envelope) -> Result<(), sqlx::Error> {
+		    let mut tx = pool.begin().await?;
+
+		    let first_time = sqlx::query(
+		        "INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING",
+		    )
+		    .bind(envelope.event_id)
+		    .execute(&mut *tx)
+		    .await?
+		    .rows_affected()
+		        == 1;
+
+		    if !first_time {
+		        // Dropping the transaction rolls it back; nothing was changed anyway.
+		        return Ok(());
+		    }
+
+		    match &envelope.event { /* apply the event */ }
+
+		    tx.commit().await
+		}
+	\end{minted}
+
+	Якщо ідентифікатор уже записано, вставка нічого не змінює, і обробник завершується без змін. Якщо будь-який запит завершиться помилкою, транзакція відкочується, сервіс повертає повідомлення в чергу (\texttt{nack}), і подію буде застосовано повторно, вже успішно. Значення передаються в запити лише як параметри (\texttt{\$1}, \texttt{.bind()}), а не вставляються в текст SQL, що унеможливлює SQL-ін'єкції.
+
+	Правила застосування подій: \\
+
+	\noindent
+	\begin{tabular}{|p{5cm}|p{12cm}|}
+		\hline
+		\textbf{Подія} & \textbf{Зміна стану} \\
+		\hline
+
+		\hline
+		\texttt{hive.connected}, \texttt{hive.reconnected} & Створення або <<скидання>> рядка: статус \texttt{stopped}, позиція невідома (рій після перезапуску стартує з початкової точки) \\
+		\hline
+
+		\hline
+		\texttt{hive.telemetry} & Позиція, швидкість, висота. Статус \texttt{moving}, якщо координати змінилися з попередньої телеметрії, інакше \texttt{stopped}. Старіша телеметрія ігнорується. Невідомий рій створюється \\
+		\hline
+
+		\hline
+		\texttt{hive.disconnected} & Статус \texttt{disconnected} \\
+		\hline
+
+		\hline
+		\texttt{hive.moved}, \texttt{hive.stopped} & Без змін: рух видно з телеметрії \\
+		\hline
+	\end{tabular} \\
+
+	Для підключення та телеметрії використано upsert -- вставку з оновленням у разі конфлікту первинного ключа. Одна команда замінює послідовність <<перевірити -- вставити або оновити>> і не має вразливого проміжку між перевіркою та записом. Обробка телеметрії реалізована одним запитом:
+
+	\begin{minted}{postgresql}
+		INSERT INTO hives (hive_id, status, latitude, longitude, speed, height,
+		                   reported_state, last_telemetry_at, last_seen_at, connected_at)
+		VALUES ($1, 'stopped', $2, $3, $4, $5, $6::reported_state, $7, $8, $8)
+		ON CONFLICT (hive_id) DO UPDATE SET
+		    status = CASE
+		        WHEN hives.latitude IS NULL THEN 'stopped'::hive_status
+		        WHEN abs(hives.latitude - EXCLUDED.latitude) > $9
+		          OR abs(hives.longitude - EXCLUDED.longitude) > $9
+		            THEN 'moving'::hive_status
+		        ELSE 'stopped'::hive_status
+		    END,
+		    latitude          = EXCLUDED.latitude,
+		    longitude         = EXCLUDED.longitude,
+		    -- ... speed, height, reported_state, last_telemetry_at, last_seen_at
+		WHERE hives.last_telemetry_at IS NULL
+		   OR hives.last_telemetry_at < EXCLUDED.last_telemetry_at
+	\end{minted}
+
+	Вираз \texttt{CASE} порівнює збережену позицію (\texttt{hives.latitude}) з новою (\texttt{EXCLUDED.latitude}). Числа з плаваючою комою порівнюються з порогом $10^{-7}$ градуса (близько 1 см), а не на точну рівність. Умова \texttt{WHERE} пропускає оновлення, якщо нова телеметрія не новіша за збережену. Якщо рій ще невідомий (наприклад, BMS запустився пізніше за рій і пропустив подію підключення), рядок створюється з першої телеметрії, тож стан відновлюється сам.
+
+	\textbf{Перевірка на працюючій системі.} Рою 1 надіслано команду переміщення, а потім команду зупинки: \\
+
+	\noindent
+	\begin{tabular}{|p{4.6cm}|p{3cm}|p{4.6cm}|p{3.4cm}|}
+		\hline
+		\textbf{Момент} & \textbf{status} & \textbf{Координати} & \textbf{reported\_state} \\
+		\hline
+
+		\hline
+		Під час польоту & \texttt{moving} & 48.67130, 38.04130 & \texttt{move} \\
+		\hline
+
+		\hline
+		Після команди зупинки & \texttt{stopped} & 48.67017, 38.04017 & \texttt{move} \\
+		\hline
+	\end{tabular} \\
+
+	Після зупинки рій і далі повідомляв стан \texttt{move}, але BMS за незмінними координатами правильно визначив, що рій стоїть.
+
+	\image{2cm}{stopped-but-move}
+
+	Перевірка захисту від повторної обробки: одну й ту саму подію з однаковим \texttt{event\_id} двічі опубліковано в RabbitMQ через його HTTP API. Обидві копії потрапили до черги (\texttt{"routed": true}), але в \texttt{processed\_events} з'явився один запис, а подію було застосовано лише раз.
+
+	\subsection*{Виявлення неактивних роїв}
+
+	Якщо рій аварійно зупинився, Communication Control про це не повідомляє -- механізм Ping не реалізовано, а подія відключення публікується лише при ручному видаленні рою. Телеметрія просто припиняється. Тому \texttt{bms-state} виявляє неактивні рої самостійно. Фонова задача кожні 5 секунд виконує запит:
+
+	\begin{minted}{postgresql}
+		UPDATE hives SET status = 'inactive'
+		WHERE status IN ('moving', 'stopped')
+		  AND last_seen_at < now() - make_interval(secs => $1)
+		RETURNING hive_id
+	\end{minted}
+
+	Поріг задається змінною \texttt{HIVE\_INACTIVE\_AFTER\_SECS} і за замовчуванням становить 30 секунд -- як у вимозі CC-7 до Communication Control (рій позначається сірим, якщо дані не оновлювались більше 30 секунд). Телеметрія надходить приблизно кожні 5 секунд, тож 30 секунд означають шість пропущених звітів поспіль. Запит змінює лише <<живі>> рої: уже неактивні не оновлюються повторно, а статус \texttt{disconnected} не замінюється слабшим \texttt{inactive}. \texttt{RETURNING} повертає лише рої, що стали неактивними саме зараз, тож у лог потрапляють лише нові випадки. Перевірка й оновлення виконуються одним запитом, тому між ними не може втрутитися свіжа телеметрія. Повернення рою до роботи окремої логіки не потребує: його наступна телеметрія встановить статус \texttt{moving} або \texttt{stopped}.
+
+	Перевірка (поріг зменшено до 15 секунд): контейнер рою 1 зупинено, а через деякий час запущено знову: \\
+
+	\noindent
+	\begin{tabular}{|p{8cm}|p{4cm}|p{4cm}|}
+		\hline
+		\textbf{Момент} & \textbf{Рій 1} & \textbf{Рій 2} \\
+		\hline
+
+		\hline
+		11:08:44, остання телеметрія рою 1 & \texttt{stopped} & \texttt{stopped} \\
+		\hline
+
+		\hline
+		11:08:46, контейнер зупинено & -- & -- \\
+		\hline
+
+		\hline
+		11:09:00, перевірка & \texttt{inactive} & \texttt{stopped} \\
+		\hline
+
+		\hline
+		11:09:11, контейнер запущено знову & \texttt{stopped} & \texttt{stopped} \\
+		\hline
+	\end{tabular}
+
+	\begin{minted}{text}
+		WARN bms_state::inactivity: Hive went silent, marked inactive hive_id=1 timeout=15s
+		INFO bms_state::projection: Hive connected hive_id=1
+	\end{minted}
+
+	Значення \texttt{last\_seen\_at} походить з годинника \texttt{bms-ingest}, а поточний час у перевірці -- з годинника бази даних. Локально це один комп'ютер, але при розгортанні на кількох машинах розбіжність годинників (clock skew) може становити кілька секунд. За порогу в 30 секунд вона не впливає на результат, але це типове обмеження розподілених систем, яке слід враховувати.
+
+	\subsection*{Історія зон РЕБ}
+
+	Події зон обробляються так:
+
+	\begin{itemize}
+		\item \texttt{zone.activated} -- зона вставляється з \texttt{active\_from}, рівним часу її створення в Communication Control. Відому зону не змінено (\texttt{ON CONFLICT DO NOTHING});
+		\item \texttt{zone.deactivated} -- для ще активної зони встановлюється \texttt{active\_to};
+		\item \texttt{zone.snapshot} -- відсутні зони вставляються, а активні зони, яких немає у знімку, закриваються.
+	\end{itemize}
+
+	\begin{minted}{postgresql}
+		-- zone.deactivated
+		UPDATE ew_zones SET active_to = GREATEST(active_from, $2)
+		WHERE zone_id = $1 AND active_to IS NULL
+
+		-- zone.snapshot: close active zones missing from the snapshot
+		UPDATE ew_zones SET active_to = GREATEST(active_from, $2)
+		WHERE active_to IS NULL AND NOT (zone_id = ANY($1))
+	\end{minted}
+
+	Час початку зони встановлює годинник Communication Control, а час завершення -- годинник \texttt{bms-ingest}. Функція \texttt{GREATEST} гарантує, що завершення не буде раніше за початок, навіть якщо годинники розходяться, а зону видалено одразу після створення. Умова \texttt{active\_to IS NULL} робить закриття ідемпотентним: повторна подія не змінює вже встановлений час. Список активних зон зі знімка передається в запит як масив \texttt{uuid[]}.
+
+	Перевірка складалася з двох етапів. Спочатку, за працюючого \texttt{bms-ingest}, додано зони A і B, після чого зону A видалено. Потім \texttt{bms-ingest} зупинено, за цей час видалено зону B і додано зону C, після чого \texttt{bms-ingest} запущено знову: \\
+
+	\noindent
+	\begin{tabular}{|p{2.4cm}|p{2.8cm}|p{3cm}|p{3cm}|p{3.8cm}|}
+		\hline
+		\textbf{Зона} & \textbf{Радіус, км} & \textbf{З} & \textbf{По} & \textbf{Активна} \\
+		\hline
+
+		\hline
+		A & 1.5 & 11:19:09 & 11:19:16 & ні \\
+		\hline
+
+		\hline
+		B & 0.8 & 11:19:12 & 11:19:32 & ні (за знімком) \\
+		\hline
+
+		\hline
+		C & 2.0 & 11:19:30 & -- & так (за знімком) \\
+		\hline
+	\end{tabular}
+
+	\begin{minted}{text}
+		INFO EW zone activated zone_id=a26ad3ce-.. radius_km=1.5
+		INFO EW zone activated zone_id=46678bcf-.. radius_km=0.8
+		INFO EW zone deactivated zone_id=a26ad3ce-..
+		INFO EW zones reconciled with snapshot active=1 added=1 closed=1
+	\end{minted}
+	
+	\image{3cm}{ew-zones}
+
+	Без знімка зона B вважалася б активною назавжди, оскільки подію про її видалення ніхто не створив. Час її закриття відповідає моменту звірки, а не реального видалення: поки \texttt{bms-ingest} не працював, за зонами ніхто не стежив, тож точнішого часу встановити неможливо. У звичайному режимі похибка не перевищує періоду опитування (2 секунди).
+
+	\subsection*{HTTP API}
+
+	Вимога BMS-6 реалізована як REST API на бібліотеці axum з документацією OpenAPI та сторінкою Swagger UI: \\
+
+	\noindent
+	\begin{tabular}{|p{9cm}|p{7cm}|}
+		\hline
+		\textbf{Ендпоінт} & \textbf{Відповідь} \\
+		\hline
+
+		\hline
+		\texttt{GET /api/v1/hives} & Стан усіх роїв \\
+		\hline
+
+		\hline
+		\texttt{GET /api/v1/hives/\{hive\_id\}} & Стан одного рою або \texttt{404} \\
+		\hline
+
+		\hline
+		\texttt{GET /api/v1/zones} & Активні зони РЕБ \\
+		\hline
+
+		\hline
+		\texttt{GET /api/v1/zones/history} & Уся історія зон РЕБ \\
+		\hline
+
+		\hline
+		\texttt{GET /swagger} & Swagger UI \\
+		\hline
+	\end{tabular} \\
+
+	У першій роботі в Communication Control було знайдено помилку: шаблон шляху в документації OpenAPI і назва параметра відрізнялися регістром однієї літери, через що видалення зони через Swagger UI не працювало. Щоб уникнути такої розбіжності, використано бібліотеку \texttt{utoipa-axum}: шлях кожного ендпоінта оголошується один раз в атрибуті \texttt{\#[utoipa::path]}, і з нього будуються і робочий маршрут, і документація.
+
+	\begin{minted}{rust}
+		#[utoipa::path(
+		    get,
+		    path = "/hives/{hive_id}",
+		    tag = "Hives",
+		    params(("hive_id" = String, Path, description = "Hive identifier")),
+		    responses(
+		        (status = 200, description = "The hive", body = Hive),
+		        (status = 404, description = "No such hive")
+		    )
+		)]
+		async fn get_hive(
+		    State(pool): State<PgPool>, Path(hive_id): Path<String>,
+		) -> Result<Json<Hive>, ApiError> {
+		    let hive = sqlx::query_as(concat!(
+		        "SELECT ", hive_columns!(), " FROM hives WHERE hive_id = $1"
+		    ))
+		    .bind(&hive_id)
+		    .fetch_optional(&pool)
+		    .await?;
+		    hive.map(Json).ok_or(ApiError::NotFound)
+		}
+
+		let (router, openapi) = OpenApiRouter::with_openapi(ApiDoc::openapi())
+		    .nest("/api/v1", OpenApiRouter::new()
+		        .routes(routes!(list_hives))
+		        .routes(routes!(get_hive))
+		        .routes(routes!(list_active_zones))
+		        .routes(routes!(zone_history)))
+		    .with_state(pool)
+		    .split_for_parts();
+	\end{minted}
+
+	Структури відповідей одночасно заповнюються з результатів SQL-запитів (\texttt{sqlx::FromRow}), серіалізуються в JSON (\texttt{Serialize}) та описуються в документації (\texttt{ToSchema}). Перелічувані типи бази даних відображено на перелічувані типи Rust (\texttt{sqlx::Type}), тож у документації поле \texttt{status} показано зі списком допустимих значень.
+
+	Бібліотека sqlx версії 0.9 відмовляється виконувати SQL-запити, сформовані під час роботи програми (наприклад, через \texttt{format!}), оскільки саме так найчастіше виникають SQL-ін'єкції. Щоб не повторювати перелік колонок у кожному запиті, його винесено в макрос, а запит збирається макросом \texttt{concat!} під час компіляції, тож залишається рядковим літералом.
+
+	Помилки перетворюються на HTTP-відповіді: відсутній рій -- на \texttt{404}, помилка бази даних -- на \texttt{500}. Подробиці помилки бази даних записуються в лог, але не передаються клієнту, оскільки вони можуть розкрити структуру бази.
+
+	Приклад відповіді \texttt{GET /api/v1/hives}:
+
+	\begin{minted}{json}
+		[
+		  {
+		    "hive_id": "1",
+		    "status": "stopped",
+		    "latitude": 48.7195,
+		    "longitude": 38.0927,
+		    "speed": 15.0,
+		    "height": 5.0,
+		    "reported_state": "move",
+		    "last_telemetry_at": "2026-11-25T11:26:31.817828Z",
+		    "last_seen_at": "2026-11-25T11:26:31.822676Z",
+		    "connected_at": "2026-11-25T11:09:11.784088Z"
+		  }
+		]
+	\end{minted}
+
+	\image{10cm}{bms-swagger}
+
+	API слухає адресу, задану змінною \texttt{API\_ADDR} (за замовчуванням \texttt{0.0.0.0:9000}, тобто на всіх мережевих інтерфейсах, що потрібно для доступу з інших контейнерів і машин). Нефункціональні вимоги передбачають протокол HTTPS. Його буде забезпечено під час розгортання за допомогою зворотного проксі-сервера, який приймає HTTPS-з'єднання і передає запити сервісам внутрішньою мережею, -- це стандартний підхід, що не вимагає вбудовувати TLS у кожен сервіс.
+
+	Після цієї роботи \texttt{bms-state} виконує три задачі паралельно, використовуючи спільний пул з'єднань: обробку подій з RabbitMQ, виявлення неактивних роїв та обслуговування HTTP API.
+
+	\subsection*{Авторизація (BMS-7)}
+
+	Опціональну вимогу BMS-7 реалізовано за допомогою токенів доступу (bearer tokens, RFC 6750). Кожен запит до \texttt{/api/v1/*} повинен містити заголовок \texttt{Authorization: Bearer <токен>} з одним із дозволених токенів, інакше сервіс відповідає \texttt{401 Unauthorized}. Swagger UI та документ OpenAPI залишаються відкритими: вони описують API, але не містять даних.
+
+	Механізми OAuth2 чи JWT потребують окремого сервера видачі токенів і мають сенс за наявності облікових записів користувачів і ролей. У BMS доступ до API мають програми-клієнти (настільний застосунок, скрипти), тож обрано простіший механізм, стандартний для доступу до API.
+
+	Перевірку виконує проміжний обробник (middleware) axum. Він отримує кожен запит до того, як запит потрапить до обробника ендпоінта, і пропускає його далі лише з дозволеним токеном:
+
+	\begin{minted}{rust}
+		pub async fn require_token(
+		    State(tokens): State<ApiTokens>, request: Request, next: Next,
+		) -> Response {
+		    let presented = request
+		        .headers()
+		        .get(header::AUTHORIZATION)
+		        .and_then(|value| value.to_str().ok())
+		        .and_then(|value| value.strip_prefix("Bearer "));
+
+		    match presented {
+		        Some(token) if tokens.accepts(token) => next.run(request).await,
+		        Some(_) => unauthorized("Invalid token"),
+		        None => unauthorized("Missing bearer token"),
+		    }
+		}
+	\end{minted}
+
+	Прийнято такі рішення:
+
+	\begin{itemize}
+		\item \textbf{Кілька токенів.} Змінна \texttt{BMS\_API\_TOKENS} містить список токенів через кому, наприклад окремий токен для кожного клієнта. Токен можна замінити без перерви в роботі: додати новий, перевести на нього клієнтів і видалити старий.
+		\item \textbf{Порівняння за сталий час.} Звичайне порівняння рядків зупиняється на першому розбіжному символі, тож час відповіді залежить від того, скільки перших символів збіглося, і токен можна було б підбирати посимвольно (timing attack). Тому порівнюються всі байти, а перевірка не зупиняється на першому збігу.
+		\item \textbf{Безпечне значення за замовчуванням.} Змінна \texttt{BMS\_API\_TOKENS} обов'язкова: без неї сервіс не запускається. Тож API не може випадково запрацювати без захисту.
+		\item \textbf{Токени не потрапляють у лог.} Тип зі списком токенів виводить у налагоджувальному виводі лише їхню кількість.
+		\item \textbf{Опис у документації.} У документі OpenAPI оголошено схему безпеки \texttt{bearer}, тож у Swagger UI з'являється кнопка Authorize, і введений токен надсилається з кожним запитом.
+	\end{itemize}
+
+	Маршрути \texttt{/api/v1} огортаються проміжним обробником до додавання Swagger UI, тому Swagger UI залишається відкритим:
+
+	\begin{minted}{rust}
+		router
+		    .layer(middleware::from_fn_with_state(tokens, auth::require_token))
+		    .merge(SwaggerUi::new("/swagger").url("/api-docs/openapi.json", openapi))
+	\end{minted}
+
+	Перевірка на працюючій системі:
+
+	\vspace{0.5em}
+
+	\noindent
+	\begin{tabular}{|p{8cm}|p{8cm}|}
+		\hline
+		\textbf{Заголовок запиту} & \textbf{Відповідь} \\
+		\hline
+		відсутній & \texttt{401}, \texttt{Missing bearer token} \\
+		\hline
+		\texttt{Bearer wrong} & \texttt{401}, \texttt{Invalid token} \\
+		\hline
+		\texttt{Basic local-dev-token} (інша схема) & \texttt{401} \\
+		\hline
+		\texttt{Bearer local-dev-token-and-more} & \texttt{401}, \texttt{Invalid token} \\
+		\hline
+		\texttt{Bearer local-dev-token} & \texttt{200}, стан роїв \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+	
+	\newpage
+
+	Відповідь \texttt{401} містить заголовок \texttt{WWW-Authenticate: Bearer}, яким HTTP повідомляє клієнту очікувану схему авторизації. Логіку покрито модульними тестами: розбір списку токенів, відхилення порожньої конфігурації, неприйняття префікса токена, приховування токенів у виводі та перевірка заголовка на реальних HTTP-запитах.
+
+	\image{7cm}{bearer-curl}
+
+	\subsection*{Документація моделі даних}
+
+	Вимога BMS-3 передбачає, що модель даних стану має бути розроблена та задокументована. Документацію розміщено в репозиторії у файлі \texttt{docs/data-model.md}. Вона описує типи та таблиці з призначенням кожної колонки, правила зміни стану для кожної події, гарантії (відсутність дублікатів і часткових змін, ігнорування застарілої телеметрії, самовідновлення) та обмеження моделі.
+
+	Перехід рою між статусами показано на діаграмі станів:
+
+	\image{9cm}{diagrams/hive-status}
+
+	\subsection*{Висновок}
+
+	У ході лабораторної роботи реалізовано механізм відтворення стану системи. Сервіс \texttt{bms-state} зберігає в PostgreSQL актуальний стан кожного рою та історію зон РЕБ. Схему бази даних описано міграціями, які сервіс застосовує автоматично під час запуску. Для статусів використано перелічувані типи PostgreSQL, а модель даних задокументовано разом з ER-діаграмою та діаграмою станів рою.
+
+	Стан відтворюється з подій, отриманих через RabbitMQ. Кожна подія застосовується в одній транзакції разом із записом її ідентифікатора, що гарантує відсутність дублікатів і часткових змін за семантики доставки at-least-once. Статус руху рою визначається за зміною координат, а не за станом, який повідомляє рій, а застаріла телеметрія не перезаписує свіжу. Неактивні рої, про які Communication Control не повідомляє, BMS виявляє самостійно за відсутністю телеметрії. Історія зон РЕБ фіксує часові межі активності кожної зони, а звірка за знімком виправляє стан після недоступності \texttt{bms-ingest}.
+
+	Стан системи доступний через REST API з документацією OpenAPI та Swagger UI. Маршрути й документація будуються з одного оголошення, тож не можуть розійтися, а SQL-запити захищено від ін'єкцій. Доступ до API захищено токенами доступу (BMS-7): без дозволеного токена сервіс відповідає \texttt{401}, а без налаштованих токенів не запускається. Перевірка на працюючій системі підтвердила правильність відтворення стану, виявлення неактивних роїв, ведення історії зон РЕБ і стійкість до повторної доставки подій. Наступна робота -- моніторинг: виявлення перетину зон РЕБ і небезпечного зближення роїв із їх автоматичним розведенням.
+	
+\end{document}
