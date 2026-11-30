@@ -1,0 +1,591 @@
+\documentclass[14pt, a4paper]{extreport}
+
+\usepackage{kpi-lab}
+\input{data}
+
+\begin{document}
+	\pagenumbering{gobble}
+	
+	\begin{titlepage}
+		\begin{center}
+			\normalsize
+			Національний технічний університет України\\
+			«Київський політехнічний інститут імені Ігоря Сікорського» \\[0.5em]
+			Факультет інформатики та обчислювальної техніки\\
+			Кафедра обчислювальної техніки
+			
+			\vfill
+			
+			{\large \textbf{ЗВІТ}\\[0.5em]}
+			{з лабораторної роботи №\LabNumber \\}
+			{з дисципліни <<\CourseTitle>>}
+			
+			\vspace{2em}
+			
+			{\textbf{<<\Topic>>}}
+			
+			\vspace{1em}
+			
+			{\textbf{Варіант -- \Variant}}
+			
+			\vfill
+			
+			\begin{flushright}
+				Виконав: \\ студент \CourseNumber{} курсу, групи \StudentGroup \\
+				\StudentName \\[1em]
+				Перевірив: \\ \Teacher
+			\end{flushright}
+			
+			\vfill
+			
+			\begin{flushright}
+				Дата здачі: \DTMtoday
+			\end{flushright}
+			
+			\vspace{5em}
+			КИЇВ -- \ReportYear
+		\end{center}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{2}
+	
+	\subsection*{Загальне завдання} 
+	
+	Реалізація моніторингу в Battlefield Management System:
+	
+	\begin{itemize}
+		\item Перевірка -- чи не перетнув Hive (чи один з дронів в mesh-мережі) зону дії РЕБ;
+		
+		\item Перевiрка -- чи не знаходяться 2 Hive надо близько один до одного і генерування команди на переміщення одному з них;
+		
+		\item Збереження і відтворення статусу.
+	\end{itemize}
+	
+	Система призначена для моделювання одночасної взаємодії з кількома роями дронів, що передбачає підключення до них, відображення їх місцеположення на інтерактивній мапі та передачу команд управління. З метою оптимізації структури мережі дронів, вона моделюється через один головний дрон (мастер-дрон).
+	
+	\image{5cm}{variant/diagram-hive}
+	
+	Архітектура рішення складається з двох основних підсистем:
+	
+	\begin{itemize}
+		\item \textbf{Центр комунікації} -- включає систему управління комунікацією, модуль візуалізації на мапі та шину даних для отримання подій із системи.
+		
+		\item \textbf{Емулятор рою дронів} (Hive 1, ... n) -- відповідає за симуляцію роботи кожного рою.
+	\end{itemize}
+	
+	\image{7.5cm}{variant/diagram-component}
+	
+	Частини системи мають комунікувати через HTTPS протокол (додатково за бажанням може бути розроблена комунікація по gRPC протоколу).
+	
+	\image{10cm}{variant/diagram-usecase}
+	
+	\textbf{Функціональні вимоги до застосунку за варіантом:} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-1 & Система BMS повинна підключатися до шини даних Communication Control та отримувати події телеметрії від системи Hive Mind. &  \\
+		\hline
+		
+		\hline
+		BMS-2 & Система BMS повинна відтворювати актуальний (фінальний) стан кожного об’єкта HiveMind на основі отриманих телеметричних подій. & Включаючи поточну позицію Hive Mind, її стан (рухається, стоїть, неактивний), факт перетину зони дії РЕБ. \\
+		\hline
+		
+		\hline
+		BMS-3 & Система BMS повинна зберігати актуальний стан об'єктів HiveMind у базі даних. & Тип бази даних визначається розробником. Модель даних стану повинна бути розроблена та задокументована в межах проєкту. \\
+		\hline
+	\end{tabular}
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-4 & Система BMS повинна отримувати та зберігати історію розміщення зон РЕБ у базі даних. & Для кожної зони необхідно фіксувати: статус активності (активна / неактивна), часові межі активності (з / по). \\
+		\hline
+		
+		\hline
+		BMS-5 & Система BMS повинна аналізувати отримані телеметричні дані для визначення, чи перетнув об’єкт HiveMind зону дії РЕБ. & Система отримує телеметрію, на основі цієї події проводиться аналіз. \\
+		\hline
+		
+		\hline
+		BMS-6 & Система BMS повинна надавати API-ендпойнти для отримання поточного стану системи та списку активних зон РЕБ & Протокол реалізації (REST API, gRPC або WebSocket) визначається розробником. \\
+		\hline
+		
+		\hline
+		BMS-7* & (Опціонально) Система BMS може реалізовувати авторизацію користувачів API-ендпойнтів. & Механізм авторизації (Basic Auth, OAuth2 тощо) визначається розробником. \\
+		\hline
+	\end{tabular} \\
+	
+	\textbf{Нефункціональні вимоги застосунку:}
+	
+	\begin{itemize}
+		\item Система має реалізовувати систему логування (в файл або \texttt{stdout}) з різними рівнями логування (\texttt{INFO}, \texttt{DEBUG}, \texttt{ERROR}, тощо). Додатковим плюсом буде реалізація системи логування і \texttt{APM} за допомогою протоколу Open Telemetry.
+		
+		\item Комунікація має бути реалізована за допомогою протоколу HTTPS (додатково можна реалізувати протокол gRPC)
+		
+		\item Додаткові бали будуть нараховані у випадку реалізації на GoLang, C++
+		або \textit{Rust}
+	\end{itemize}
+	
+	\newpage
+	
+	\subsection*{Завдання роботи}
+	
+	Реалізувати механізм моніторингу зон РЕБ.
+	
+	\section*{Хід роботи.}
+
+	У цій роботі реалізовано моніторинг і реакцію системи. Сервіс \texttt{bms-state} визначає, чи перебуває рій у зоні дії РЕБ (BMS-5, а також факт перетину зони як частину стану рою за BMS-2), і виявляє надмірне зближення роїв. Сервіс \texttt{bms-deconfliction} автоматично розводить рої, що зблизилися, за допомогою оркестрованої саги з компенсуючими діями. Для надійного обміну подіями між сервісами застосовано патерн Transactional Outbox. Стан системи відображається в настільному застосунку \texttt{bms-ui} з інтерактивною мапою.
+
+	\image{8cm}{diagrams/component}
+
+	\subsection*{Геометричні обчислення}
+
+	Зона РЕБ задається колом: центром і радіусом. Рій перебуває в зоні, якщо відстань від нього до центру не перевищує радіуса. Обчислювати відстань за теоремою Піфагора в градусах некоректно -- на широті району дії (близько $48^{\circ}$) один градус довготи дорівнює приблизно 74 км, а один градус широти -- приблизно 111 км, тож коло зони перетворилося б на еліпс. Тому відстань обчислюється як довжина дуги великого кола за формулою гаверсинусів:
+
+	$$a = \sin^2\frac{\Delta\varphi}{2} + \cos\varphi_1 \cos\varphi_2 \sin^2\frac{\Delta\lambda}{2}, \qquad d = 2R \arcsin\sqrt{a},$$
+
+	де $\varphi$ -- широта, $\lambda$ -- довгота, $R = 6371$ км -- середній радіус Землі. Похибка через несферичність Землі становить до 0,5\%, що для зон розміром у кілометри несуттєво.
+
+	\begin{minted}{rust}
+		pub fn distance_km(self, other: Self) -> f64 {
+		    let (lat1, lat2) = (self.latitude.to_radians(), other.latitude.to_radians());
+		    let d_lat = lat2 - lat1;
+		    let d_lon = (other.longitude - self.longitude).to_radians();
+
+		    let (sin_lat, sin_lon) = ((d_lat / 2.0).sin(), (d_lon / 2.0).sin());
+		    // a = sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2)
+		    let a = sin_lat.mul_add(sin_lat, lat1.cos() * lat2.cos() * sin_lon * sin_lon);
+		    2.0 * EARTH_RADIUS_KM * a.sqrt().asin()
+		}
+
+		pub fn is_within(self, center: Self, radius_km: f64) -> bool {
+		    self.distance_km(center) <= radius_km
+		}
+	\end{minted}
+
+	Для планування безпечної точки під час розведення роїв додано ще дві функції сферичної геометрії: початковий азимут від однієї точки на іншу (\texttt{bearing\_to}) і точку на заданій відстані за заданим азимутом (\texttt{offset}). Усі функції розміщено в спільній бібліотеці \texttt{bms-common} і покрито модульними тестами: нульова відстань від точки до самої себе, відомі довжини градуса широти (111,19 км) і довготи на широті $48^{\circ}$ (74,40 км), симетричність відстані, азимути сторін світу, а також перевірка, що \texttt{offset} дає точку саме на заданій відстані й азимуті.
+
+	\subsection*{Схема бази даних \texttt{state}}
+
+	Схему розширено двома новими міграціями, які застосовуються поверх наявних даних без змін у вже виконаних міграціях.
+
+	\begin{minted}{postgresql}
+		-- 0002: monitoring alerts
+		CREATE TYPE alert_kind AS ENUM ('zone_entered', 'proximity');
+
+		CREATE TABLE alerts (
+		    alert_id      BIGSERIAL PRIMARY KEY,
+		    kind          alert_kind NOT NULL,
+		    hive_id       TEXT NOT NULL REFERENCES hives (hive_id),
+		    zone_id       UUID REFERENCES ew_zones (zone_id),
+		    other_hive_id TEXT REFERENCES hives (hive_id),
+		    distance_m    DOUBLE PRECISION,
+		    raised_at     TIMESTAMPTZ NOT NULL,
+		    resolved_at   TIMESTAMPTZ,
+		    CHECK (
+		        (kind = 'zone_entered' AND zone_id IS NOT NULL AND other_hive_id IS NULL)
+		        OR (kind = 'proximity' AND other_hive_id IS NOT NULL AND zone_id IS NULL)
+		    ),
+		    CHECK (resolved_at IS NULL OR resolved_at >= raised_at)
+		);
+
+		CREATE UNIQUE INDEX alerts_open_zone ON alerts (hive_id, zone_id)
+		    WHERE kind = 'zone_entered' AND resolved_at IS NULL;
+
+		-- 0003: ordered proximity pairs and the transactional outbox
+		ALTER TABLE alerts ADD CONSTRAINT alerts_proximity_ordered_pair
+		    CHECK (kind <> 'proximity' OR hive_id < other_hive_id);
+
+		CREATE UNIQUE INDEX alerts_open_pair ON alerts (hive_id, other_hive_id)
+		    WHERE kind = 'proximity' AND resolved_at IS NULL;
+
+		CREATE TABLE outbox (
+		    id           BIGSERIAL PRIMARY KEY,
+		    routing_key  TEXT NOT NULL,
+		    envelope     JSONB NOT NULL,
+		    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+		    published_at TIMESTAMPTZ
+		);
+	\end{minted}
+
+	Тривога -- це не прапорець, а запис з часом виникнення (\texttt{raised\_at}) і часом завершення (\texttt{resolved\_at}). Так зберігається не лише поточний факт перебування рою в зоні, а й історія: коли і в якій зоні був кожен рій. Обидва види тривог зберігаються в одній таблиці, а обмеження \texttt{CHECK} гарантує, що кожен вид має саме свої колонки. Зовнішні ключі вперше пов'язують таблиці схеми: тривога не може посилатися на неіснуючий рій чи зону. Унікальні часткові індекси дозволяють не більше однієї відкритої тривоги на пару <<рій -- зона>> і на пару роїв.
+
+	\image{7cm}{diagrams/er-state}
+
+	\subsection*{Виявлення перетину зон РЕБ}
+
+	Перевірка порівнює дві множини: зони, у яких рій перебуває насправді (за геометрією), і зони, для яких уже відкрито тривоги. Для зон з першої множини, яких немає в другій, відкривається тривога, для зон з другої множини, яких немає в першій, тривога закривається:
+
+	\begin{minted}{rust}
+		let inside = zones_containing(position, zones);   // зони, що містять позицію рою
+		let open: BTreeSet<Uuid> = /* зони з відкритими тривогами zone_entered */;
+
+		for &zone_id in inside.difference(&open) {
+		    // INSERT INTO alerts ... 'zone_entered' + публікація alert.zone_entered
+		    warn!(hive_id, %zone_id, "Hive entered EW zone");
+		}
+		for zone_id in open.difference(&inside) {
+		    // UPDATE alerts SET resolved_at = ...
+		    info!(hive_id, %zone_id, "Hive left EW zone");
+		}
+	\end{minted}
+
+	Такий підхід не потребує окремої логіки для входу й виходу та є ідемпотентним -- повторний виклик нічого не змінює. Визначення зон, що містять позицію, винесено в чисту функцію без звернень до бази даних, яку покрито тестами (рій у двох зонах, що перетинаються, перебуває в обох; рій з невідомою позицією -- у жодній).
+
+	Перевірка виконується в тій самій транзакції, що й подія, яка її спричинила: \\
+
+	\noindent
+	\begin{tabular}{|p{4.3cm}|p{3.8cm}|p{8cm}|}
+		\hline
+		\textbf{Подія} & \textbf{Перевіряються} & \textbf{Причина} \\
+		\hline
+
+		\hline
+		\texttt{hive.telemetry} & цей рій & Рій перемістився \\
+		\hline
+
+		\hline
+		\texttt{hive.connected}, \texttt{hive.reconnected} & цей рій & Позицію скинуто, рій виходить з усіх зон \\
+		\hline
+
+		\hline
+		\texttt{zone.activated}, \texttt{zone.deactivated}, \texttt{zone.snapshot} & усі рої & Зона могла з'явитися над нерухомим роєм або зникнути з-під нього \\
+		\hline
+	\end{tabular} \\
+
+	Факт перетину зони за вимогою BMS-2 доступний в API як поле \texttt{ew\_zone\_ids} стану рою: список активних зон, у яких рій перебуває зараз. Воно не зберігається окремою колонкою, а обчислюється з відкритих тривог, тож не може з ними розійтися. Відкриті тривоги повертає новий ендпоінт \texttt{GET /api/v1/alerts}.
+
+	Перевірка на працюючій системі: зону радіусом 1 км розміщено просто над нерухомим роєм 1, після чого рій відправлено на 3,3 км на північ:
+
+	\begin{minted}{text}
+		WARN Hive entered EW zone hive_id="1" zone_id=be9e80c6-..
+		     GET /api/v1/hives/1 -> "ew_zone_ids": ["be9e80c6-7b71-4467-b201-1edea49660a3"]
+		INFO Hive left EW zone hive_id="1" zone_id=be9e80c6-..
+		     GET /api/v1/hives/1 -> "ew_zone_ids": []
+	\end{minted}
+
+	Вхід у зону виявлено без жодного руху рою -- завдяки перевірці після зміни зон.
+
+	\subsection*{Виявлення зближення роїв}
+
+	Для кожного активного рою (зі статусом \texttt{moving} або \texttt{stopped}) обчислюється відстань до інших активних роїв. Якщо вона менша за поріг \texttt{PROXIMITY\_THRESHOLD\_M} (500 м), відкривається тривога \texttt{proximity} і публікується подія \texttt{alert.proximity} з позиціями обох роїв на момент виявлення. Неактивні та відключені рої в перевірці не беруть участі, а їхні тривоги закриваються.
+
+	Прийнято два додаткові рішення:
+
+	\begin{itemize}
+		\item \textbf{Впорядковані пари.} Тривога зберігається для пари з \texttt{hive\_id} < \texttt{other\_hive\_id}, тож <<рій 1 поруч з роєм 2>> і <<рій 2 поруч з роєм 1>> -- одна тривога, а не дві. Це гарантує обмеження в базі даних.
+
+		\item \textbf{Гістерезис.} Тривога відкривається при відстані менше 500 м, а закривається лише при відстані понад 600 м (коефіцієнт 1,2). Без гістерезису два рої, що рухаються поблизу порогу, відкривали б і закривали тривогу з кожною телеметрією, і кожного разу запускалося б нове розведення.
+	\end{itemize}
+
+	Рішення про відкриття й закриття тривог прийнято чистою функцією, покритою тестами: пара відкривається один раз і впорядковано; вже відкрита пара не відкривається повторно; на відстані 550 м тривога залишається відкритою, на 650 м -- закривається; рій, що став неактивним, закриває свої тривоги.
+
+	\subsection*{Transactional Outbox}
+
+	Виявивши зближення, \texttt{bms-state} має записати тривогу у свою базу даних і повідомити про неї \texttt{bms-deconfliction} через RabbitMQ. Спільної транзакції для бази даних і брокера не існує, тож будь-який порядок дій має вразливе місце (проблема подвійного запису, dual write): \\
+
+	\noindent
+	\begin{tabular}{|p{5cm}|p{12cm}|}
+		\hline
+		\textbf{Порядок} & \textbf{Наслідок збою між діями} \\
+		\hline
+
+		\hline
+		Спочатку \texttt{COMMIT}, потім публікація & Тривога в базі є, але повідомлення не надіслано і вже не буде надіслано -- розведення не почнеться \\
+		\hline
+
+		\hline
+		Спочатку публікація, потім \texttt{COMMIT} & Розведення почнеться, а тривоги в базі немає -- системи суперечать одна одній \\
+		\hline
+	\end{tabular} \\
+
+	Рішення -- патерн Transactional Outbox. Подія не публікується одразу, а записується в таблицю \texttt{outbox} у тій самій транзакції, що й зміна, яку вона описує. Отже, тривога і <<лист до відправки>> зберігаються разом або не зберігаються взагалі. Окрема фонова задача (relay) переглядає таблицю, публікує невідправлені події з підтвердженням брокера і позначає їх відправленими:
+
+	\begin{minted}{rust}
+		pub async fn enqueue(db: &mut PgConnection, event: Event) -> Result<(), sqlx::Error> {
+		    let envelope = Envelope::new(event);
+		    sqlx::query("INSERT INTO outbox (routing_key, envelope) VALUES ($1, $2)")
+		        .bind(envelope.routing_key())
+		        .bind(Json(&envelope))
+		        .execute(db)
+		        .await?;
+		    Ok(())
+		}
+
+		async fn relay_batch(pool: &PgPool, publisher: &mut Publisher) -> Result<usize, RelayError> {
+		    let rows: Vec<(i64, Json<Envelope>)> = sqlx::query_as(
+		        "SELECT id, envelope FROM outbox WHERE published_at IS NULL ORDER BY id LIMIT $1",
+		    )
+		    .bind(BATCH)
+		    .fetch_all(pool)
+		    .await?;
+
+		    for (id, Json(envelope)) in &rows {
+		        publisher.publish(envelope).await?;
+		        sqlx::query("UPDATE outbox SET published_at = now() WHERE id = $1")
+		            .bind(id)
+		            .execute(pool)
+		            .await?;
+		    }
+		    Ok(rows.len())
+		}
+	\end{minted}
+
+	Якщо relay аварійно завершиться після публікації, але до позначки, подію буде опубліковано повторно з тим самим \texttt{event\_id}, і отримувач розпізнає дублікат. Якщо RabbitMQ недоступний, події очікують у таблиці й не можуть бути втрачені ні через перезапуск сервісу, ні через збій брокера. Модуль розміщено в \texttt{bms-common}, оскільки його використовують обидва сервіси з власними базами даних. Реалізація розрахована на один екземпляр сервісу. Для кількох екземплярів рядки слід вибирати запитом \texttt{SELECT ... FOR UPDATE SKIP LOCKED}.
+
+	Перевірка: рій 2 відправлено до точки за 300 м від рою 1, а потім -- на 1200 м:
+
+	\begin{minted}{text}
+		14:07:04 WARN Hives too close alert_id=2 hive_id=1 other_hive_id=2 distance_m=460.0
+		14:07:04 INFO Published routing_key="alert.proximity" event_id=90560cde-..
+		         bms-deconfliction: Received .. AlertProximity { alert_id: 2, hive_id: "1", .. }
+		14:07:49 INFO Hives are no longer too close alert_id=2
+	\end{minted}
+
+	Тривогу відкрито на відстані 460 м, подію доставлено до \texttt{bms-deconfliction} за 0,2 с, а закрито тривогу лише після віддалення понад 600 м.
+
+	\subsection*{Сервіс \texttt{bms-deconfliction}}
+
+	Сервіс має власну базу даних \texttt{deconfliction}. Читати базу \texttt{bms-state} він не може, тож для планування й перевірки розведення веде власні копії потрібних даних, побудовані з тих самих подій RabbitMQ (локальні read-моделі):
+
+	\begin{itemize}
+		\item \texttt{hive\_positions} -- остання позиція кожного рою (з \texttt{hive.telemetry});
+		\item \texttt{ew\_zones} -- лише активні зони (з \texttt{zone.*}); деактивована зона видаляється.
+	\end{itemize}
+
+	Форма цих даних відрізняється від даних \texttt{bms-state}: сазі не потрібні ні статуси роїв, ні історія зон. Кожен сервіс зберігає ту проєкцію чужих даних, яка потрібна саме йому.
+
+	Стан саги зберігається в таблиці \texttt{sagas} (одна сага на тривогу -- \texttt{alert\_id UNIQUE}), а кожен перехід журналюється в таблиці \texttt{saga\_steps}. Серед полів саги: номер спроби (\texttt{attempt}), рій, що переміщується, його позиція до команди (\texttt{origin}, куди його повертає компенсація), безпечна точка (\texttt{target}) і крайній термін поточного кроку (\texttt{deadline}). Обмеження \texttt{CHECK} гарантує, що час завершення встановлено тоді й лише тоді, коли сага завершена.
+	
+	\image{5cm}{diagrams/er-deconfliction}
+
+	Спільний для обох сервісів код перенесено до \texttt{bms-common} -- підключення до бази даних із міграціями, публікатор RabbitMQ, outbox і функцію \texttt{begin\_event}, яка починає транзакцію обробки події лише для ще не обробленої події.
+
+	\subsection*{Сага розведення роїв}
+
+	Розведення роїв -- це багатокроковий процес, що охоплює кілька систем (базу даних, RabbitMQ, Communication Control, рій) і може перерватися на будь-якому кроці. Єдиної транзакції, яка відкотила б усі кроки, не існує. Тому його реалізовано як оркестровану сагу: сервіс \texttt{bms-deconfliction} керує процесом, зберігаючи стан кожного кроку, а у разі невдачі виконує компенсуючі дії.
+	
+	\image{14cm}{diagrams/saga-status}
+	
+	Робота саги складається з двох частин:
+
+	\begin{itemize}
+		\item \textbf{Реакції на події} виконуються в транзакції обробки події: \texttt{alert.proximity} створює сагу, \texttt{hive.moved} підтверджує доставку команди, \texttt{hive.telemetry} перевіряє, чи розійшлися рої.
+
+		\item \textbf{Двигун саги} -- фонова задача, яка щосекунди надсилає команди для нових саг, виконує компенсуючі дії та обробляє прострочені крайні терміни.
+	\end{itemize}
+
+	HTTP-запит неможливо відкотити разом із транзакцією бази даних, тому кожна зовнішня дія виконується за правилом <<зберегти -- надіслати -- записати>>: спочатку стан саги, що потребує дії, фіксується в базі, потім надсилається команда, потім фіксується результат. Якщо сервіс зупиниться між надсиланням і записом, після перезапуску команду буде надіслано повторно. Це безпечно, оскільки команда ідемпотентна: повторна вимога летіти в ту саму точку нічого не змінює.
+
+	\begin{minted}{rust}
+		// The saga is persisted as `started`: if this request succeeds but the service
+		// stops before the update below, the next tick sends the same command again.
+		if let Err(error) = cc.move_hive(moving_id, target).await {
+		    warn!(saga_id = saga.saga_id, %error, "Move command failed, retrying");
+		    return Ok(());
+		}
+
+		let mut tx = pool.begin().await?;
+		// UPDATE sagas SET moving_hive_id, origin, target, deadline = now() + timeout ...
+		transition(&mut tx, &saga, SagaStatus::CommandSent, &note).await?;
+		tx.commit().await
+	\end{minted}
+
+	Інші ключові рішення:
+
+	\begin{itemize}
+		\item \textbf{Крайні терміни в базі даних, а не таймери в пам'яті.} Кожен крок має \texttt{deadline} (15 с на доставку команди, 120 с на розведення). Двигун шукає саги з \texttt{deadline < now()}. Таймер у пам'яті зник би разом із процесом, а крайній термін у базі переживає перезапуск сервісу.
+
+		\item \textbf{Підтвердження лише з подій.} Communication Control відповідає \texttt{202 Accepted} ще до звернення до рою, тож відповідь не підтверджує доставку. Етап \texttt{moving} встановлюється лише після події \texttt{hive.moved}, яку Communication Control публікує після фактичної доставки команди, а \texttt{completed} -- лише коли телеметрія показує відстань понад \texttt{SEPARATION\_M} (600 м).
+
+		\item \textbf{Захист від дублікатів.} Одна тривога породжує одну сагу (\texttt{alert\_id UNIQUE}); сага не створюється, якщо для цих роїв уже виконується інша; події обробляються ідемпотентно.
+
+		\item \textbf{Журнал і події.} Кожен перехід записується в \texttt{saga\_steps} і публікується через outbox як подія \texttt{saga.<етап>}.
+	\end{itemize}
+
+	\textbf{Планування безпечної точки.} Від нерухомого рою відкладається відстань \texttt{SAFE\_DISTANCE\_M} (1000 м) у напрямку від нього, тобто через рій, що переміщується. Якщо точка опиняється поза операційною зоною або в зоні РЕБ, напрямок повертається на $\pm 30^\circ$, $\pm 60^\circ$ і далі до протилежного. Операційну зону сервіс отримує від Communication Control під час запуску. Функцію планування покрито тестами: переміщення прямо від іншого рою, обхід зони РЕБ, перебування в межах операційної зони, відсутність точки, коли всі напрямки заблоковано.
+
+	\textbf{Компенсація і план Б.} Реакція на прострочений крайній термін залежить від етапу, на якому він минув: \\
+
+	\noindent
+	\begin{tabular}{|p{3.5cm}|p{5.6cm}|p{6cm}|}
+		\hline
+		\textbf{Етап} & \textbf{Що вже зроблено} & \textbf{Реакція} \\
+		\hline
+
+		\hline
+		\texttt{started} & Команду не надіслано & Відкочувати нічого -- план Б \\
+		\hline
+
+		\hline
+		\texttt{command\_sent}, \texttt{moving} & Рій міг отримати команду & Компенсація: повернути рій у вихідну позицію, потім план Б \\
+		\hline
+
+		\hline
+		\texttt{compensating} & Команду повернення не надіслано вчасно & План Б без підтвердження компенсації \\
+		\hline
+	\end{tabular} \\
+
+	План Б -- та сама сага з номером спроби 2, яка переміщує інший рій. Окремого коду для нього не потрібно: двигун обробляє другу спробу так само, як першу. Якщо не вдалася й друга спроба, сага переходить у стан \texttt{failed} з поясненням, що потрібне втручання оператора.
+
+	\begin{minted}{rust}
+		async fn on_deadline(db: &mut PgConnection, saga: &Saga, settings: Settings)
+		    -> Result<(), sqlx::Error> {
+		    match saga.status {
+		        // No command was sent, so there is nothing to undo.
+		        SagaStatus::Started => {
+		            next_attempt_or_fail(db, saga, settings, "Command not sent before the deadline").await
+		        },
+		        // The hive may have received the command: undo it first.
+		        SagaStatus::CommandSent | SagaStatus::Moving => {
+		            transition(db, saga, SagaStatus::Compensating, &note).await
+		        },
+		        SagaStatus::Compensating => {
+		            next_attempt_or_fail(db, saga, settings, "Return command not sent before the deadline").await
+		        },
+		        SagaStatus::Completed | SagaStatus::Failed => Ok(()),
+		    }
+		}
+	\end{minted}
+
+	\textbf{Перевірка: успішне розведення.} Рій 2 направлено до рою 1. Журнал саги: \\
+
+	\noindent
+	\begin{tabular}{|p{2.4cm}|p{3.4cm}|p{9.8cm}|}
+		\hline
+		\textbf{Час} & \textbf{Етап} & \textbf{Примітка} \\
+		\hline
+
+		\hline
+		17:37:22 & \texttt{started} & Hives 480 m apart \\
+		\hline
+
+		\hline
+		17:37:23 & \texttt{command\_sent} & Hive 2 sent to (48.71095, 38.08850) \\
+		\hline
+
+		\hline
+		17:37:23 & \texttt{moving} & Command delivered to the hive \\
+		\hline
+
+		\hline
+		17:37:27 & \texttt{completed} & Hives 659 m apart \\
+		\hline
+	\end{tabular} \\
+
+	Від виявлення зближення до розведення минуло 5 секунд. Рій 2 зупинився в запланованій точці за 1000 м від рою 1. \\
+
+	\textbf{Перевірка: збій, компенсація і план Б.} Спочатку \texttt{bms-deconfliction} було зупинено, а рій 2 направлено до рою 1. Тривога зближення та ще 79 подій очікували в черзі сервісу. Потім контейнер рою 2 (який сага переміщує в першій спробі) зупинено, тож команда до нього не могла дійти, і після цього запущено \texttt{bms-deconfliction}. Журнал саги: \\
+
+	\noindent
+	\begin{tabular}{|p{2.4cm}|p{3.4cm}|p{9.8cm}|}
+		\hline
+		\textbf{Час} & \textbf{Етап} & \textbf{Примітка} \\
+		\hline
+
+		\hline
+		17:55:34 & \texttt{started} & Hives 480 m apart \\
+		\hline
+
+		\hline
+		17:55:35 & \texttt{command\_sent} & Hive 2 sent to (48.71051, 38.09247) \\
+		\hline
+
+		\hline
+		17:55:51 & \texttt{compensating} & Deadline expired in status CommandSent; sending hive 2 back \\
+		\hline
+
+		\hline
+		17:55:52 & \texttt{started} & Hive 2 sent back to (48.71675, 38.09263); plan B: moving hive 1 \\
+		\hline
+
+		\hline
+		17:55:53 & \texttt{command\_sent} & Hive 1 sent to (48.72575, 38.09286) \\
+		\hline
+
+		\hline
+		17:55:53 & \texttt{moving} & Command delivered to the hive \\
+		\hline
+
+		\hline
+		17:56:08 & \texttt{completed} & Hives 631 m apart \\
+		\hline
+	\end{tabular} \\
+
+	Крайній термін минув рівно через 15 секунд після команди, сага виконала компенсуючу дію, перейшла до плану Б і розвела рої, перемістивши рій 1. Перевірка також підтвердила стійкість черги: події, накопичені за час недоступності сервісу, оброблено в правильному порядку.
+
+	Компенсація в цьому сценарії виконується за принципом <<найкращої спроби>> (best effort): Communication Control приймає команду повернення, але доставити її до вимкненого рою неможливо. Сага не очікує підтвердження компенсації, оскільки для недоступного рою воно не надійде ніколи. Це типове обмеження саг, коли компенсуюча дія залежить від зовнішньої системи.
+
+	\image{3cm}{saga-steps-table}
+
+	\textbf{Стан саг у \texttt{bms-state}.} Сервіс \texttt{bms-state} отримує події \texttt{saga.*} і зберігає копію стану кожної саги в таблиці \texttt{sagas} своєї бази даних (міграція 0004). Копія доступна через новий ендпоінт \texttt{GET /api/v1/sagas}. Так інтерфейс отримує всі дані з одного API, а принцип окремої бази даних для кожного сервісу не порушується.
+
+	\subsection*{Застосунок \texttt{bms-ui}}
+
+	Для візуалізації стану системи створено настільний застосунок на бібліотеці egui з мапою OpenStreetMap (бібліотека walkers). Застосунок є звичайним клієнтом REST API \texttt{bms-state}: він не має доступу ні до RabbitMQ, ні до баз даних.
+
+	\begin{itemize}
+		\item Окремий фоновий потік щосекунди запитує ендпоінти \texttt{/hives}, \texttt{/zones}, \texttt{/alerts} і \texttt{/sagas} та зберігає результат у спільній структурі. Інтерфейс ніколи не очікує мережі. Якщо API недоступний, відображається повідомлення про помилку, а останні отримані дані залишаються на екрані.
+
+		\item Поверх тайлів мапи окремий модуль малює зони РЕБ (червоні кола, радіус яких перераховується з метрів у пікселі відповідно до масштабу), рої (колір відповідає статусу, рій у зоні РЕБ має червону обвідку) і тривоги зближення (помаранчеві лінії між роями).
+
+		\item Бічна панель містить таблицю роїв, перелік активних зон, відкриті тривоги та стан саг розведення.
+	\end{itemize}
+	
+	\image{7cm}{bms-ui}
+
+	\subsection*{Тестування}
+
+	Модульними тестами покрито всі чисті функції, від яких залежить правильність моніторингу та розведення, -- усього 28 тестів: \\
+	
+	\noindent
+	\begin{tabular}{|p{4.8cm}|p{1.6cm}|p{9.2cm}|}
+		\hline
+		\textbf{Модуль} & \textbf{Тестів} & \textbf{Що перевіряється} \\
+		\hline
+		
+		\hline
+		\texttt{bms-common::geo} & 7 & Відстань (гаверсинуси), азимут, точка за азимутом і відстанню, належність точки колу \\
+		\hline
+		
+		\hline
+		\texttt{bms-common::events} & 2 & Формат конверта подій \\
+		\hline
+		
+		\hline
+		\texttt{bms-ingest} & 9 & Перетворення повідомлень Communication Control, порівняння списків зон \\
+		\hline
+	\end{tabular}
+
+	\noindent
+	\begin{tabular}{|p{6cm}|p{1cm}|p{9.2cm}|}
+		\hline
+		\texttt{bms-state::monitoring} & 6 & Рій у кількох зонах, упорядкування пар, повторне відкриття, гістерезис, неактивний рій \\
+		\hline
+
+		\hline
+		\texttt{bms-deconfliction::planner} & 4 & Безпечна точка: напрямок, обхід зони РЕБ, межі операційної зони, відсутність точки \\
+		\hline
+	\end{tabular} \\
+	
+	Логіку, що залежить від взаємодії сервісів, перевірено на працюючій системі сценаріями, описаними вище: вхід і вихід рою з зони РЕБ, поява зони над нерухомим роєм, зближення й віддалення роїв, успішне розведення та розведення зі збоєм, компенсацією і планом Б.
+
+	\subsection*{Висновок}
+
+	У ході лабораторної роботи реалізовано моніторинг і автоматичну реакцію в Battlefield Management System. Перетин зон РЕБ визначається за відстанню по дузі великого кола (формула гаверсинусів), а не за координатами в градусах, і перевіряється як після переміщення рою, так і після появи чи зникнення зони. Факт перебування рою в зоні є частиною його стану, доступного через API, а історія перетинів зберігається у вигляді тривог з часовими межами. Зближення роїв виявляється з гістерезисом, який запобігає повторним тривогам біля порогу.
+
+	Для надійного обміну подіями між сервісами застосовано патерн Transactional Outbox: подія записується в ту саму транзакцію, що й зміна стану, і публікується окремою задачею. Це усуває проблему подвійного запису: подія публікується тоді й лише тоді, коли зміна збережена.
+
+	Автоматичне розведення роїв реалізовано як оркестровану сагу. Стан саги та крайні терміни кроків зберігаються в базі даних, тож процес переживає перезапуск сервісу. Зовнішні команди надсилаються за правилом <<зберегти -- надіслати -- записати>> і є ідемпотентними, а успіх кроків підтверджується подіями, а не відповідями на HTTP-запити. У разі невдачі сага виконує компенсуючу дію -- повертає рій у вихідну позицію -- і переходить до плану Б з іншим роєм, а якщо не вдається й він, повідомляє оператора. Перевірка на працюючій системі підтвердила як успішне розведення, так і коректну роботу компенсації та плану Б за відмови рою. Сервіс розведення використовує власні копії потрібних даних, побудовані з подій, що зберігає незалежність баз даних сервісів. Стан системи, зокрема зони РЕБ, тривоги та саги, відображається в настільному застосунку з інтерактивною мапою.
+	
+\end{document}
