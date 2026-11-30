@@ -1,0 +1,757 @@
+\documentclass[14pt, a4paper]{extreport}
+
+\usepackage{kpi-lab}
+\input{data}
+
+\begin{document}
+	\pagenumbering{gobble}
+	
+	\begin{titlepage}
+		\begin{center}
+			\normalsize
+			Національний технічний університет України\\
+			«Київський політехнічний інститут імені Ігоря Сікорського» \\[0.5em]
+			Факультет інформатики та обчислювальної техніки\\
+			Кафедра обчислювальної техніки
+			
+			\vfill
+			
+			{\large \textbf{ЗВІТ}\\[0.5em]}
+			{з лабораторної роботи №\LabNumber \\}
+			{з дисципліни <<\CourseTitle>>}
+			
+			\vspace{2em}
+			
+			{\textbf{<<\Topic>>}}
+			
+			\vspace{1em}
+			
+			{\textbf{Варіант -- \Variant}}
+			
+			\vfill
+			
+			\begin{flushright}
+				Виконав: \\ студент \CourseNumber{} курсу, групи \StudentGroup \\
+				\StudentName \\[1em]
+				Перевірив: \\ \Teacher
+			\end{flushright}
+			
+			\vfill
+			
+			\begin{flushright}
+				Дата здачі: \DTMtoday
+			\end{flushright}
+			
+			\vspace{5em}
+			КИЇВ -- \ReportYear
+		\end{center}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{2}
+	
+	\subsection*{Загальне завдання} 
+	
+	Реалізація моніторингу в Battlefield Management System:
+	
+	\begin{itemize}
+		\item Перевірка -- чи не перетнув Hive (чи один з дронів в mesh-мережі) зону дії РЕБ;
+		
+		\item Перевiрка -- чи не знаходяться 2 Hive надо близько один до одного і генерування команди на переміщення одному з них;
+		
+		\item Збереження і відтворення статусу.
+	\end{itemize}
+	
+	Система призначена для моделювання одночасної взаємодії з кількома роями дронів, що передбачає підключення до них, відображення їх місцеположення на інтерактивній мапі та передачу команд управління. З метою оптимізації структури мережі дронів, вона моделюється через один головний дрон (мастер-дрон).
+	
+	\image{5cm}{variant/diagram-hive}
+	
+	Архітектура рішення складається з двох основних підсистем:
+	
+	\begin{itemize}
+		\item \textbf{Центр комунікації} -- включає систему управління комунікацією, модуль візуалізації на мапі та шину даних для отримання подій із системи.
+		
+		\item \textbf{Емулятор рою дронів} (Hive 1, ... n) -- відповідає за симуляцію роботи кожного рою.
+	\end{itemize}
+	
+	\image{7.5cm}{variant/diagram-component}
+	
+	Частини системи мають комунікувати через HTTPS протокол (додатково за бажанням може бути розроблена комунікація по gRPC протоколу).
+	
+	\image{10cm}{variant/diagram-usecase}
+	
+	\textbf{Функціональні вимоги до застосунку за варіантом:} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-1 & Система BMS повинна підключатися до шини даних Communication Control та отримувати події телеметрії від системи Hive Mind. &  \\
+		\hline
+		
+		\hline
+		BMS-2 & Система BMS повинна відтворювати актуальний (фінальний) стан кожного об’єкта HiveMind на основі отриманих телеметричних подій. & Включаючи поточну позицію Hive Mind, її стан (рухається, стоїть, неактивний), факт перетину зони дії РЕБ. \\
+		\hline
+		
+		\hline
+		BMS-3 & Система BMS повинна зберігати актуальний стан об'єктів HiveMind у базі даних. & Тип бази даних визначається розробником. Модель даних стану повинна бути розроблена та задокументована в межах проєкту. \\
+		\hline
+	\end{tabular}
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-4 & Система BMS повинна отримувати та зберігати історію розміщення зон РЕБ у базі даних. & Для кожної зони необхідно фіксувати: статус активності (активна / неактивна), часові межі активності (з / по). \\
+		\hline
+		
+		\hline
+		BMS-5 & Система BMS повинна аналізувати отримані телеметричні дані для визначення, чи перетнув об’єкт HiveMind зону дії РЕБ. & Система отримує телеметрію, на основі цієї події проводиться аналіз. \\
+		\hline
+		
+		\hline
+		BMS-6 & Система BMS повинна надавати API-ендпойнти для отримання поточного стану системи та списку активних зон РЕБ & Протокол реалізації (REST API, gRPC або WebSocket) визначається розробником. \\
+		\hline
+		
+		\hline
+		BMS-7* & (Опціонально) Система BMS може реалізовувати авторизацію користувачів API-ендпойнтів. & Механізм авторизації (Basic Auth, OAuth2 тощо) визначається розробником. \\
+		\hline
+	\end{tabular} \\
+	
+	\textbf{Нефункціональні вимоги застосунку:}
+	
+	\begin{itemize}
+		\item Система має реалізовувати систему логування (в файл або \texttt{stdout}) з різними рівнями логування (\texttt{INFO}, \texttt{DEBUG}, \texttt{ERROR}, тощо). Додатковим плюсом буде реалізація системи логування і \texttt{APM} за допомогою протоколу Open Telemetry.
+		
+		\item Комунікація має бути реалізована за допомогою протоколу HTTPS (додатково можна реалізувати протокол gRPC)
+		
+		\item Додаткові бали будуть нараховані у випадку реалізації на GoLang, C++
+		або \textit{Rust}
+	\end{itemize}
+	
+	\newpage
+	
+	\subsection*{Завдання роботи}
+	
+	Отримання повідомлень з Шини Даних (команд і телеметрії).
+	
+	\section*{Хід роботи.}
+
+	Відповідно до плану розробки (WBS), складеного в першій лабораторній роботі, у цій роботі реалізовано каркас системи: структуру проєкту, спільну бібліотеку, інфраструктуру (брокер повідомлень і базу даних), сервіс \texttt{bms-ingest}, який отримує повідомлення з шини даних Communication Control і публікує їх у RabbitMQ, а також сервіси \texttt{bms-state} та \texttt{bms-deconfliction}, які отримують ці події зі своїх черг.
+
+	\image{8cm}{diagrams/component}
+
+	\subsection*{Структура проєкту}
+
+	Проєкт організовано як Cargo workspace -- одне сховище з кількома крейтами, які мають спільні версії залежностей, спільні правила лінтера та спільний файл \texttt{Cargo.lock}:
+
+	\begin{minted}{text}
+		KPI-DDS/
+		├── Cargo.toml              # налаштування workspace
+		├── crates/
+		│   ├── bms-common/         # спільна бібліотека: події, конфігурація, логування, брокер
+		│   ├── bms-ingest/         # адаптер: шина Redis і опитування зон -> RabbitMQ
+		│   ├── bms-state/          # стан роїв, зони РЕБ, API (наступні роботи)
+		│   └── bms-deconfliction/  # сага розведення роїв (наступні роботи)
+		├── infra/
+		│   ├── hiveemulator/       # система викладача (ЛР1)
+		│   └── bms/                # інфраструктура BMS: RabbitMQ, PostgreSQL
+		└── docs/                   # протокол, діаграми
+	\end{minted}
+
+	Усі зовнішні залежності та їхні версії оголошено один раз у кореневому \texttt{Cargo.toml} (секція \texttt{[workspace.dependencies]}), а крейти лише посилаються на них (\texttt{tokio.workspace = true}). Так чотири сервіси не можуть розійтися у версіях однієї бібліотеки. Там само задано спільні правила статичного аналізу: заборону \texttt{unsafe}-коду, \texttt{unwrap}, \texttt{expect}, \texttt{panic} та індексації без перевірки, а також групи попереджень \texttt{clippy::pedantic} і \texttt{clippy::nursery}:
+
+	\begin{minted}{toml}
+		[workspace.lints.rust]
+		unsafe_code = "forbid"
+
+		[workspace.lints.clippy]
+		pedantic = { level = "warn", priority = -1 }
+		nursery = { level = "warn", priority = -1 }
+		expect_used = "deny"
+		panic = "deny"
+		unwrap_used = "deny"
+		indexing_slicing = "deny"
+	\end{minted}
+
+	Основні використані бібліотеки: \\
+
+	\noindent
+	\begin{tabular}{|p{4cm}|p{13.1cm}|}
+		\hline
+		\textbf{Бібліотека} & \textbf{Призначення} \\
+		\hline
+
+		\hline
+		\texttt{tokio} & Асинхронне середовище виконання: кожен сервіс одночасно виконує кілька задач (підписка, опитування, публікація) \\
+		\hline
+
+		\hline
+		\texttt{serde}, \texttt{serde\_json} & Серіалізація та десеріалізація JSON \\
+		\hline
+
+		\hline
+		\texttt{redis} & Клієнт Redis, підписка на канал Pub/Sub \\
+		\hline
+
+		\hline
+		\texttt{reqwest} & HTTP-клієнт для опитування Communication Control \\
+		\hline
+
+		\hline
+		\texttt{lapin} & Клієнт RabbitMQ (протокол AMQP 0-9-1) \\
+		\hline
+
+		\hline
+		\texttt{tracing}, \texttt{tracing-subscriber} & Структуроване логування з рівнями \\
+		\hline
+
+		\hline
+		\texttt{chrono}, \texttt{uuid} & Час подій та унікальні ідентифікатори \\
+		\hline
+
+		\hline
+		\texttt{dotenvy}, \texttt{thiserror} & Завантаження \texttt{.env}-файлу, типізовані помилки \\
+		\hline
+	\end{tabular} \\
+
+	\subsection*{Логування}
+
+	Нефункціональна вимога щодо логування з різними рівнями реалізована у спільному модулі \texttt{bms\_common::logging}. Кожен сервіс викликає його першим рядком \texttt{main}. Рівень логування задається змінною середовища \texttt{RUST\_LOG}. Це стандартний спосіб, який однаково працює локально, у Docker і в Kubernetes, без перезбирання програми:
+
+	\begin{minted}{rust}
+		const DEFAULT_FILTER: &str = "info";
+
+		pub fn init() {
+		    let filter = EnvFilter::try_from_default_env()
+		        .unwrap_or_else(|_| EnvFilter::new(DEFAULT_FILTER));
+
+		    tracing_subscriber::fmt().with_env_filter(filter).init();
+		}
+	\end{minted}
+
+	Наприклад, \texttt{RUST\_LOG=debug} вмикає детальні повідомлення для всіх модулів, а \texttt{RUST\_LOG=info,bms\_ingest=trace} -- лише для одного сервісу. Логи структуровані: поля повідомлення (ідентифікатор події, ключ маршрутизації, помилка) записуються окремо від тексту, що спрощує їх пошук і подальшу передачу в системи моніторингу.
+
+	\subsection*{Конфігурація}
+
+	Усі сервіси налаштовуються через змінні середовища. Для локального запуску додатково зчитується файл \texttt{.env}, якщо він існує, а змінні, вже задані в середовищі, мають пріоритет. Модуль \texttt{bms\_common::config} надає дві функції -- для обов'язкових і для необов'язкових параметрів зі значенням за замовчуванням. Некоректне значення призводить до зрозумілої помилки під час запуску, а не до збою під час роботи:
+
+	\begin{minted}{rust}
+		#[derive(Debug, Error)]
+		pub enum ConfigError {
+		    #[error("Environment variable {0} is not set")]
+		    Missing(&'static str),
+		    #[error("Environment variable {name} has invalid value \"{value}\"")]
+		    Invalid { name: &'static str, value: String },
+		}
+
+		pub fn optional<T: FromStr>(name: &'static str, default: T) -> Result<T, ConfigError> {
+		    std::env::var(name).map_or_else(|_| Ok(default), |value| parse(name, value))
+		}
+	\end{minted}
+
+	Параметри сервісу \texttt{bms-ingest}: \\
+
+	\noindent
+	\begin{tabular}{|p{5.2cm}|p{5.4cm}|p{6cm}|}
+		\hline
+		\textbf{Змінна} & \textbf{За замовчуванням} & \textbf{Призначення} \\
+		\hline
+
+		\hline
+		\texttt{REDIS\_URL} & \texttt{redis://localhost:6379} & Шина даних Communication Control \\
+		\hline
+
+		\hline
+		\texttt{REDIS\_CHANNEL} & \texttt{HiveChannel} & Канал Pub/Sub \\
+		\hline
+
+		\hline
+		\texttt{CC\_URL} & \texttt{http://localhost:8080} & API Communication Control \\
+		\hline
+
+		\hline
+		\texttt{ZONE\_POLL\_INTERVAL\_MS} & \texttt{2000} & Період опитування зон РЕБ \\
+		\hline
+
+		\hline
+		\texttt{RABBITMQ\_URL} & \texttt{amqp://bms:bms@local-host:5672} & Брокер повідомлень BMS \\
+		\hline
+	\end{tabular} \\
+
+	Оскільки \texttt{RABBITMQ\_URL} містить пароль, конфігурація не виводиться в лог цілком -- логуються лише безпечні параметри.
+
+	\subsection*{Інфраструктура BMS}
+
+	Для BMS створено окремий docker-compose проєкт (\texttt{infra/bms}), незалежний від системи викладача. Його можна запускати, зупиняти та очищати, не зачіпаючи емулятор, і навпаки.
+
+	\begin{minted}{yaml}
+		name: bms
+
+		services:
+		  rabbitmq:
+		    image: rabbitmq:4.3-management-alpine
+		    hostname: rabbitmq
+		    environment:
+		      RABBITMQ_DEFAULT_USER: bms
+		      RABBITMQ_DEFAULT_PASS: bms
+		    ports:
+		      - "5672:5672"
+		      - "15672:15672"
+		    volumes:
+		      - rabbitmq-data:/var/lib/rabbitmq
+		    healthcheck:
+		      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+
+		  postgres:
+		    image: postgres:18-alpine
+		    environment:
+		      POSTGRES_USER: postgres
+		      POSTGRES_PASSWORD: postgres
+		    ports:
+		      - "5432:5432"
+		    volumes:
+		      - postgres-data:/var/lib/postgresql
+		      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+		    healthcheck:
+		      test: ["CMD", "pg_isready", "-U", "postgres"]
+
+		volumes:
+		  rabbitmq-data:
+		  postgres-data:
+	\end{minted}
+
+	Важливі деталі конфігурації:
+
+	\begin{itemize}
+		\item Образ \texttt{rabbitmq:*-management} містить вебінтерфейс адміністрування (порт 15672), через який можна переглядати обмінники, черги та повідомлення. Порт 5672 використовують сервіси для підключення за протоколом AMQP.
+
+		\item RabbitMQ називає каталог даних за іменем хоста. Без фіксованого \texttt{hostname} кожен перестворений контейнер отримує нове випадкове ім'я, і стійкі черги <<зникають>>.
+
+		\item Іменовані томи (\texttt{rabbitmq-data}, \texttt{postgres-data}) зберігають дані між перезапусками та перестворенням контейнерів.
+
+		\item Перевірки стану (\texttt{healthcheck}) дозволяють Docker визначати, коли сервіс справді готовий до роботи, а не лише запущений.
+	\end{itemize}
+	
+	\image[width=18cm]{4cm}{containers-healthy}
+
+	Принцип <<окрема база даних для кожного сервісу>>, обраний на етапі проєктування, закріплено на рівні СУБД. Скрипт ініціалізації, який PostgreSQL виконує при першому запуску, створює для кожного сервісу окрему базу даних і окремого користувача та забирає право підключення до бази в усіх інших:
+
+	\begin{minted}{sql}
+		CREATE USER bms_state WITH PASSWORD 'bms_state';
+		CREATE DATABASE state OWNER bms_state;
+		REVOKE CONNECT ON DATABASE state FROM PUBLIC;
+
+		CREATE USER bms_deconfliction WITH PASSWORD 'bms_deconfliction';
+		CREATE DATABASE deconfliction OWNER bms_deconfliction;
+		REVOKE CONNECT ON DATABASE deconfliction FROM PUBLIC;
+	\end{minted}
+
+	Перевірка: користувач \texttt{bms\_state} підключається до власної бази, але не може підключитися до бази іншого сервісу:
+
+	\begin{minted}{text}
+		 current_user | current_database
+		--------------+------------------
+		 bms_state    | state
+
+		psql: FATAL:  permission denied for database "deconfliction"
+		DETAIL:  User does not have CONNECT privilege.
+	\end{minted}
+
+	\subsection*{Внутрішні події}
+
+	Формат повідомлень Communication Control має суттєві недоліки, виявлені в першій лабораторній роботі: відсутнє поле типу, стан передається числом, поля названо в стилі PascalCase. Тому для обміну між сервісами BMS визначено власні типи подій у спільній бібліотеці \texttt{bms-common}. Лише \texttt{bms-ingest} знає про формат викладача, а решта сервісів працює виключно з цими типами.
+
+	Кожна подія передається в конверті (envelope) з унікальним ідентифікатором і часом виникнення:
+
+	\begin{minted}{rust}
+		pub struct Envelope {
+		    /// Unique id of this event, used by consumers to detect redelivered duplicates.
+		    pub event_id: Uuid,
+		    /// When the event happened (or was observed by BMS).
+		    pub occurred_at: DateTime<Utc>,
+		    #[serde(flatten)]
+		    pub event: Event,
+		}
+
+		#[serde(tag = "type", content = "data", rename_all = "snake_case")]
+		pub enum Event {
+		    HiveConnected(HiveRef),
+		    HiveReconnected(HiveRef),
+		    HiveDisconnected(HiveRef),
+		    HiveTelemetry(HiveTelemetry),
+		    HiveMoveCommanded(HiveMoveCommanded),
+		    HiveStopCommanded(HiveRef),
+		    ZoneActivated(Zone),
+		    ZoneDeactivated(ZoneRef),
+		    ZoneSnapshot(ZoneSnapshot),
+		}
+	\end{minted}
+
+	Атрибут \verb|[serde(tag = "type", content = "data")]| додає до JSON явне поле типу. Подія телеметрії в мережі виглядає так:
+
+	\begin{minted}{json}
+		{
+		  "event_id": "064157f8-59cc-4542-a883-1f16f1320a99",
+		  "occurred_at": "2026-11-23T15:42:21.791077379Z",
+		  "type": "hive_telemetry",
+		  "data": {
+		    "hive_id": "1",
+		    "location": { "latitude": 48.7195, "longitude": 38.0927 },
+		    "speed": 15.0, "height": 5.0, "state": "move",
+		    "reported_at": "2026-11-23T15:42:21.788855Z"
+		  }
+		}
+	\end{minted}
+
+	Поле \texttt{event\_id} необхідне для ідемпотентної обробки: RabbitMQ може доставити те саме повідомлення повторно, і споживач розпізнає дублікат за ідентифікатором. Кожна подія має ключ маршрутизації, за яким RabbitMQ визначає, яким сервісам її доставити: \\
+
+	\noindent
+	\begin{tabular}{|p{4.3cm}|p{4cm}|p{7.3cm}|}
+		\hline
+		\textbf{Подія} & \textbf{Ключ} & \textbf{Джерело} \\
+		\hline
+
+		\hline
+		\texttt{HiveConnected} & \texttt{hive.connected} & Connected з шини \\
+		\hline
+
+		\hline
+		\texttt{HiveReconnected} & \texttt{hive.reconnected} & Reconnected з шини \\
+		\hline
+
+		\hline
+		\texttt{HiveDisconnected} & \texttt{hive.disconnected} & Disconnected з шини \\
+		\hline
+
+		\hline
+		\texttt{HiveTelemetry} & \texttt{hive.telemetry} & Telemetry з шини \\
+		\hline
+
+		\hline
+		\texttt{HiveMoveCommanded} & \texttt{hive.moved} & Move з шини (команду доставлено рою) \\
+		\hline
+
+		\hline
+		\texttt{HiveStopCommanded} & \texttt{hive.stopped} & Stop з шини \\
+		\hline
+
+		\hline
+		\texttt{ZoneActivated} & \texttt{zone.activated} & Опитування: нова зона \\
+		\hline
+
+		\hline
+		\texttt{ZoneDeactivated} & \texttt{zone.deactivated} & Опитування: зона зникла \\
+		\hline
+
+		\hline
+		\texttt{ZoneSnapshot} & \texttt{zone.snapshot} & Опитування: повний список після запуску \\
+		\hline
+	\end{tabular} \\
+
+	Інші рішення щодо моделі подій:
+
+	\begin{itemize}
+		\item Стан рою (\texttt{ReportedState}) -- перелік \texttt{Stop}, \texttt{Move}, \texttt{Error}, \texttt{Unknown}. Невідомі числові значення перетворюються на \texttt{Unknown}, а не спричиняють помилку.
+
+		\item Події підключення не містять початкової позиції. Communication Control передає в них центр операційної зони, однаковий для всіх роїв, тоді як рої стартують із власних позицій. Тому фактична позиція береться з першої телеметрії.
+
+		\item Координати зберігаються як \texttt{f64}, хоча Communication Control використовує 32-бітний тип.
+	\end{itemize}
+
+	Формат подій захищено модульними тестами: перевіряється наявність явного поля типу в JSON і те, що конверт без змін проходить серіалізацію та десеріалізацію.
+
+	\subsection*{Сервіс bms-ingest}
+
+	Сервіс \texttt{bms-ingest} -- адаптер між системою викладача та BMS. Він має два джерела подій (підписку на шину Redis та опитування зон РЕБ) і одного отримувача (публікацію в RabbitMQ). Джерела та отримувач з'єднані обмеженим каналом \texttt{tokio::sync::mpsc}:
+
+	\begin{minted}{rust}
+		/// Events waiting to be published; producers wait when it is full (backpressure).
+		const EVENT_BUFFER: usize = 1024;
+
+		let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
+
+		tokio::select! {
+		    () = redis_listener::run(&config, events_tx.clone()) => {},
+		    () = zone_poller::run(&config, events_tx) => {},
+		    () = publish_events(Publisher::new(config.rabbitmq_url.clone()), events_rx) => {},
+		    _ = tokio::signal::ctrl_c() => info!("Shutting down"),
+		}
+	\end{minted}
+
+	Обмеженість каналу забезпечує зворотний тиск (backpressure): якщо RabbitMQ працює повільно або недоступний, джерела очікують на вільне місце в каналі, а не накопичують необмежену кількість подій у пам'яті.
+
+	\textbf{Підписка на шину даних.} Модуль \texttt{redis\_listener} підключається до Redis, підписується на канал \texttt{HiveChannel} і обробляє кожне повідомлення: зчитує текст, розпізнає тип, перетворює на внутрішню подію та передає її в канал. Нерозпізнане повідомлення логується і пропускається, тож одне некоректне повідомлення не зупиняє сервіс. У разі втрати з'єднання сервіс повторює підключення кожні 2 секунди.
+
+	Розпізнавання типу повідомлення без поля типу реалізовано засобами serde: кожен із шести типів описано окремою структурою, що містить поле, притаманне лише йому. Атрибут \texttt{untagged} перебирає варіанти по черзі та обирає перший, у якому присутні всі обов'язкові поля:
+
+	\begin{minted}{rust}
+		#[derive(Debug, Deserialize)]
+		#[serde(untagged)]
+		pub enum CcMessage {
+		    Connected(Connected),       // IsSuccessfullyConnected
+		    Reconnected(Reconnected),   // IsSuccessfullyReconnected
+		    Disconnected(Disconnected), // IsSuccessfullyDisconnected
+		    Telemetry(Telemetry),       // Telemetry
+		    Move(Move),                 // Destination
+		    Stop(Stop),                 // IsImmediateStop
+		}
+
+		/// Numeric `HiveMindState` enum of Communication Control.
+		const fn reported_state(value: i32) -> ReportedState {
+		    match value {
+		        1 => ReportedState::Stop,
+		        2 => ReportedState::Move,
+		        3 => ReportedState::Error,
+		        _ => ReportedState::Unknown,
+		    }
+		}
+	\end{minted}
+
+	Метод \texttt{into\_event} повертає \texttt{Option<Event>}: повідомлення про невдалу операцію (наприклад, \texttt{"IsSuccessfullyDisconnected": false} -- рій не знайдено) не породжує події, оскільки нічого не відбулося. Перетворення покрито шістьма модульними тестами на реальних повідомленнях, перехоплених із шини. Окремий тест перевіряє, що команду переміщення не сплутано з телеметрією, хоча обидва повідомлення містять поле \texttt{IsSuccessfullySent}.
+	
+	\image{8cm}{move-ingested}
+
+	\textbf{Перевірка на працюючій системі.} Під час роботи сервісу рою 2 надіслано команди переміщення та зупинки, після чого контейнер Redis було зупинено і знову запущено:
+
+	\begin{minted}{text}
+		INFO Subscribed to Redis channel=HiveChannel
+		INFO Event event=HiveMoveCommanded { hive_id: "2", destination: { latitude: 48.7, longitude: 38.07 } }
+		INFO Event event=HiveTelemetry { hive_id: "2", location: { 48.6838, 38.0457 }, speed: 15.0, state: Move, .. }
+		INFO Event event=HiveStopCommanded { hive_id: "2" }
+		WARN Redis subscription ended
+		WARN Reconnecting to Redis delay=2s
+		ERROR Redis subscription failed error=Connection refused (os error 111)
+		WARN Reconnecting to Redis delay=2s
+		INFO Subscribed to Redis channel=HiveChannel
+		INFO Event event=HiveTelemetry { hive_id: "2", .. }
+	\end{minted}
+
+	Після команди зупинки координати рою перестали змінюватися, але рій і далі повідомляв стан \texttt{Move}. Це підтверджує висновок першої роботи: факт руху слід визначати за зміною координат, а не за повідомленим станом.
+
+	\textbf{Опитування зон РЕБ.} Модуль \texttt{zone\_poller} кожні 2 секунди запитує \texttt{GET /api/v1/client/interferences}. Після першого успішного запиту публікується знімок \texttt{ZoneSnapshot} з усіма активними зонами, далі -- лише відмінності від попереднього списку. Порівняння винесено в чисту функцію, що спрощує її тестування:
+
+	\begin{minted}{rust}
+		/// Events describing how `current` differs from `previous`.
+		fn diff(previous: &Zones, current: &Zones) -> Vec<Event> {
+		    let activated = current
+		        .iter()
+		        .filter(|(id, _)| !previous.contains_key(id))
+		        .map(|(_, zone)| Event::ZoneActivated(zone.clone()));
+
+		    let deactivated = previous
+		        .keys()
+		        .filter(|id| !current.contains_key(id))
+		        .map(|&zone_id| Event::ZoneDeactivated(ZoneRef { zone_id }));
+
+		    activated.chain(deactivated).collect()
+		}
+	\end{minted}
+
+	Зони порівнюються за ідентифікатором, оскільки Communication Control дозволяє лише додавати та видаляти зони, але не змінювати їх. Якщо Communication Control не відповідає, раунд опитування пропускається, а відомий список зберігається: відсутність відповіді не трактується як видалення всіх зон. Тайм-аут запиту -- 5 секунд, тож завислий сервер не блокує опитування.
+
+	Перевірка: після запуску сервісу додано і видалено зону РЕБ, після чого Communication Control було зупинено:
+
+	\begin{minted}{text}
+		INFO Initial zone snapshot count=0
+		INFO Event routing_key="zone.snapshot" event=ZoneSnapshot { zones: [] }
+		INFO Event routing_key="zone.activated" event=ZoneActivated(Zone { zone_id: 72e86e75-.., radius_km: 1.5, .. })
+		INFO Event routing_key="zone.deactivated" event=ZoneDeactivated { zone_id: 72e86e75-.. }
+		WARN Polling zones failed, round skipped error=error sending request for url (..)
+		WARN Polling zones failed, round skipped error=error sending request for url (..)
+	\end{minted}
+
+	Зміни зон виявлено протягом 2 секунд, хоча в шину даних про них не надходить жодного повідомлення.
+
+	\textbf{Публікація в RabbitMQ.} Модуль \texttt{publisher} публікує кожну подію в обмінник \texttt{bms.events} з її ключем маршрутизації та такими властивостями:
+
+	\begin{itemize}
+		\item \texttt{delivery\_mode = 2} -- повідомлення зберігається брокером на диску (persistent);
+		\item \texttt{content\_type = application/json};
+		\item \texttt{message\_id} дорівнює \texttt{event\_id} події.
+	\end{itemize}
+
+	Для каналу ввімкнено підтвердження публікації (publisher confirms). Публікація вважається завершеною лише тоді, коли брокер підтвердив збереження повідомлення:
+
+	\begin{minted}{rust}
+		let confirmation = channel
+		    .basic_publish(
+		        EXCHANGE.into(),
+		        envelope.routing_key().into(),
+		        BasicPublishOptions::default(),
+		        &payload,
+		        properties,
+		    )
+		    .await?   // the message is sent
+		    .await?;  // the broker confirmed it has stored the message
+
+		match confirmation {
+		    Confirmation::Ack(_) | Confirmation::NotRequested => Ok(()),
+		    Confirmation::Nack(_) => Err(PublishError::Nack),
+		}
+	\end{minted}
+
+	Після будь-якої помилки з'єднання закривається і встановлюється знову під час наступної спроби. Якщо RabbitMQ недоступний, та сама подія публікується повторно кожні 2 секунди, доки не буде підтверджена. Конверт (а отже, і \texttt{event\_id}) створюється один раз до циклу повторів. Якщо брокер зберіг повідомлення, але підтвердження втрачено, повторна публікація матиме той самий ідентифікатор, і споживачі розпізнають дублікат:
+
+	\begin{minted}{rust}
+		let envelope = Envelope::new(event);
+
+		while let Err(error) = publisher.publish(&envelope).await {
+		    error!(%error, routing_key = envelope.routing_key(), "Publishing failed, retrying");
+		    tokio::time::sleep(PUBLISH_RETRY_DELAY).await;
+		}
+	\end{minted}
+
+	Спочатку повідомлення публікувалися з прапорцем \texttt{mandatory}, за якого брокер повертає повідомлення, що не потрапило до жодної черги. Під час перевірки це призвело до великої кількості попереджень, оскільки черг ще не існувало, а згодом попередження надходили б і для подій, на які не підписаний жоден сервіс (наприклад, \texttt{hive.stopped}). Для topic-обмінника відкидання таких повідомлень є нормальною поведінкою, тому від прапорця відмовився.
+
+	Перевірка стійкості: під час роботи \texttt{bms-ingest} контейнер RabbitMQ було зупинено приблизно на 10 секунд. Сервіс зафіксував розрив з'єднання, повторював публікацію, а після відновлення брокера підключився знову й опублікував події, що накопичилися в каналі. Жодну подію не було втрачено.
+
+	\subsection*{Топологія RabbitMQ}
+
+	Обмін подіями між сервісами побудовано на таких елементах RabbitMQ:
+
+	\begin{itemize}
+		\item \textbf{Обмінник} (exchange) \texttt{bms.events} типу \texttt{topic}. Виробники публікують повідомлення в обмінник, а не в чергу, і не знають, хто їх отримає. Обмінник стійкий (durable), тобто переживає перезапуск брокера.
+
+		\item \textbf{Ключ маршрутизації} (routing key) -- <<адреса>> повідомлення, наприклад \texttt{hive.telemetry}.
+
+		\item \textbf{Черга} (queue) -- кожен сервіс має власну стійку чергу, у якій повідомлення очікують, доки сервіс їх не обробить.
+
+		\item \textbf{Прив'язка} (binding) -- правило <<копіювати в чергу повідомлення, ключ яких відповідає шаблону>>. У шаблонах \texttt{*} означає рівно одне слово, а \texttt{\#} -- нуль або більше слів. \\
+	\end{itemize}
+
+	\noindent
+	\begin{tabular}{|p{4.3cm}|p{7.3cm}|p{4cm}|}
+		\hline
+		\textbf{Черга} & \textbf{Прив'язки} & \textbf{Сервіс} \\
+		\hline
+
+		\hline
+		\texttt{bms.state} & \texttt{hive.*}, \texttt{zone.*}, \texttt{saga.*} & \texttt{bms-state} \\
+		\hline
+
+		\hline
+		\texttt{bms.deconfliction} & \texttt{alert.proximity}, \texttt{hive.telemetry}, \texttt{hive.moved}, \texttt{zone.*} & \texttt{bms-deconfliction} \\
+		\hline
+	\end{tabular} \\
+
+	\image{14cm}{rabbitmq}
+
+	Без жодної прив'язаної черги обмінник відкидає повідомлення. Тому кожен сервіс під час запуску сам оголошує обмінник, свою чергу та прив'язки. Оголошення ідемпотентне (<<створити, якщо не існує>>), тож порядок запуску сервісів не має значення, а топологія описана в коді поруч із логікою, яка від неї залежить.
+
+	Черги створюються типу \texttt{quorum} -- рекомендованого RabbitMQ 4 типу стійких черг. Крім реплікації, такі черги рахують повторні доставки повідомлення і відкидають повідомлення, обробка якого постійно завершується помилкою (poison message), не даючи йому блокувати чергу нескінченно.
+
+	\subsection*{Сервіси-споживачі}
+
+	Логіку отримання повідомлень винесено в спільну функцію \texttt{bms\_common::broker::consume}. Сервіс лише описує свою чергу, прив'язки та обробник події:
+
+	\begin{minted}{rust}
+		const QUEUE: QueueSpec = QueueSpec {
+		    name: "bms.state",
+		    bindings: &["hive.*", "zone.*", "saga.*"],
+		};
+
+		broker::consume(&rabbitmq_url, QUEUE, |envelope| async move {
+		    info!(
+		        event_id = %envelope.event_id,
+		        routing_key = envelope.routing_key(),
+		        event = ?envelope.event,
+		        "Received"
+		    );
+		    Ok::<(), Infallible>(())
+		})
+	\end{minted}
+
+	Спільна функція виконує такі кроки:
+
+	\begin{enumerate}
+		\item обмежує кількість непідтверджених повідомлень, які брокер передає сервісу одночасно (prefetch = 32), щоб повільний споживач не був перевантажений;
+		\item оголошує обмінник, чергу та прив'язки;
+		\item отримує повідомлення та десеріалізує конверт;
+		\item якщо обробник завершився успішно, підтверджує повідомлення (\texttt{ack}), і лише тоді брокер видаляє його з черги;
+		\item якщо обробник повернув помилку, повертає повідомлення в чергу (\texttt{nack} з \texttt{requeue}) для повторної спроби;
+		\item якщо повідомлення неможливо десеріалізувати, відхиляє його без повернення (\texttt{reject}), оскільки повторна спроба не допоможе;
+		\item у разі втрати з'єднання підключається знову кожні 2 секунди.
+	\end{enumerate}
+
+	Підтвердження після обробки забезпечує семантику доставки at-least-once: якщо сервіс аварійно завершиться під час обробки, непідтверджене повідомлення буде доставлено повторно. Наслідок -- обробники мають бути ідемпотентними. Це стане важливим у наступній роботі, коли обробники записуватимуть дані в PostgreSQL.
+
+	На цьому етапі обробники обох сервісів лише логують отримані події. Логіку відтворення стану буде реалізовано в наступній лабораторній роботі без змін у коді отримання повідомлень.
+
+	\subsection*{Тестування}
+
+	\textbf{Модульні тести.} Усього 11 тестів: формат конверта подій, перетворення кожного типу повідомлень Communication Control, порівняння списків зон, розбір відповіді Communication Control зі списком зон:
+
+	\begin{minted}{text}
+		running 2 tests
+		test events::tests::envelope_json_has_explicit_type ... ok
+		test events::tests::envelope_round_trip ... ok
+		test result: ok. 2 passed; 0 failed
+		running 9 tests
+		test cc_message::tests::failed_disconnect_produces_no_event ... ok
+		...
+		test zone_poller::tests::no_changes_no_events ... ok
+		test zone_poller::tests::parses_communication_control_response ... ok
+		test result: ok. 9 passed; 0 failed
+	\end{minted}
+
+	\textbf{Інтеграційна перевірка.} Запущено систему викладача, інфраструктуру BMS та всі три сервіси. Під час роботи рою 1 надіслано команду переміщення, а рій 2 перезапущено. Отримані події:
+
+	\begin{minted}{text}
+		bms-state         Consuming queue="bms.state" bindings=["hive.*", "zone.*", "saga.*"]
+		bms-state         Received event_id=b8790a94-.. routing_key="zone.snapshot"
+		bms-state         Received event_id=58b072cb-.. routing_key="hive.moved"
+		bms-state         Received event_id=f094839c-.. routing_key="hive.reconnected"
+		bms-deconfliction Received event_id=b8790a94-.. routing_key="zone.snapshot"
+		bms-deconfliction Received event_id=58b072cb-.. routing_key="hive.moved"
+	\end{minted}
+
+	Кожен сервіс отримує лише ті події, на які підписаний: \texttt{bms-deconfliction} не отримав \texttt{hive.reconnected}. Одна опублікована подія з тим самим \texttt{event\_id} потрапила в обидві черги -- це і є маршрутизація topic-обмінника, про яку виробник нічого не знає.
+
+	Далі сервіс \texttt{bms-state} було зупинено, а через деякий час запущено знову. Кількість повідомлень у чергах: \\
+
+	\noindent
+	\begin{tabular}{|p{6.8cm}|p{4.3cm}|p{4.5cm}|}
+		\hline
+		\textbf{Момент} & \textbf{\texttt{bms.state}} & \textbf{\texttt{bms.deconfliction}} \\
+		\hline
+
+		\hline
+		6 с після зупинки \texttt{bms-state} & 3 & 0 \\
+		\hline
+
+		\hline
+		12 с після зупинки & 5 & 0 \\
+		\hline
+
+		\hline
+		18 с після зупинки & 7 & 0 \\
+		\hline
+
+		\hline
+		4 с після повторного запуску & 0 & 0 \\
+		\hline
+	\end{tabular} \\
+
+	Поки \texttt{bms-state} був недоступний, адресовані йому події накопичувалися в його черзі, а \texttt{bms-deconfliction} продовжував обробляти свої. Після запуску \texttt{bms-state} обробив усі пропущені події. Саме цієї властивості бракує Redis Pub/Sub, де повідомлення, опубліковані під час недоступності підписника, втрачаються безповоротно.
+
+	Під час тестування також виявлено важливе обмеження. Помилково запущений другий екземпляр \texttt{bms-ingest} перетворював ті самі повідомлення Redis на події з різними \texttt{event\_id}, тому дублікати неможливо розпізнати за ідентифікатором. Отже, \texttt{bms-ingest} повинен працювати в одному екземплярі -- це буде враховано під час розгортання (\texttt{replicas: 1} у Kubernetes). Сервіси \texttt{bms-state} і \texttt{bms-deconfliction}, навпаки, можна масштабувати: кілька екземплярів, підключених до однієї черги, розподіляють повідомлення між собою (патерн competing consumers).
+
+	\subsection*{Висновок}
+
+	У ході лабораторної роботи реалізовано каркас Battlefield Management System. Проєкт організовано як Cargo workspace з чотирьох крейтів зі спільними версіями залежностей і суворими правилами статичного аналізу. Спільна бібліотека \texttt{bms-common} містить логування, конфігурацію через змінні середовища та власну модель подій.
+
+	Розгорнуто інфраструктуру BMS: брокер повідомлень RabbitMQ і PostgreSQL з окремими базою даних і користувачем для кожного сервісу. Принцип <<окрема база даних для кожного сервісу>> закріплено на рівні прав доступу СКБД.
+
+	Сервіс \texttt{bms-ingest} отримує повідомлення з шини даних Communication Control (команди та телеметрію), розпізнає їхній тип за набором полів і перетворює їх на внутрішні події. Зміни зон РЕБ, які в шину не публікуються, сервіс виявляє періодичним опитуванням із порівнянням списків. Події публікуються в topic-обмінник RabbitMQ як стійкі повідомлення з підтвердженням від брокера. Сервіси \texttt{bms-state} і \texttt{bms-deconfliction} отримують події з власних стійких черг і підтверджують їх лише після обробки.
+
+	Перевірка показала, що система стійка до тимчасової недоступності будь-якого компонента: Redis, Communication Control, RabbitMQ та сервісів-споживачів. Зокрема, події, опубліковані під час зупинки споживача, накопичуються в його черзі та обробляються після відновлення, що усуває головний недолік Redis Pub/Sub, виявлений у першій роботі. Реалізований каркас є основою для наступної роботи -- відтворення стану роїв і зон РЕБ у базі даних.
+	
+\end{document}
