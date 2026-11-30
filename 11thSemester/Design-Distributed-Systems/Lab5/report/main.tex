@@ -1,0 +1,583 @@
+\documentclass[14pt, a4paper]{extreport}
+
+\usepackage{kpi-lab}
+\input{data}
+
+\begin{document}
+	\pagenumbering{gobble}
+	
+	\begin{titlepage}
+		\begin{center}
+			\normalsize
+			Національний технічний університет України\\
+			«Київський політехнічний інститут імені Ігоря Сікорського» \\[0.5em]
+			Факультет інформатики та обчислювальної техніки\\
+			Кафедра обчислювальної техніки
+			
+			\vfill
+			
+			{\large \textbf{ЗВІТ}\\[0.5em]}
+			{з лабораторної роботи №\LabNumber \\}
+			{з дисципліни <<\CourseTitle>>}
+			
+			\vspace{2em}
+			
+			{\textbf{<<\Topic>>}}
+			
+			\vspace{1em}
+			
+			{\textbf{Варіант -- \Variant}}
+			
+			\vfill
+			
+			\begin{flushright}
+				Виконав: \\ студент \CourseNumber{} курсу, групи \StudentGroup \\
+				\StudentName \\[1em]
+				Перевірив: \\ \Teacher
+			\end{flushright}
+			
+			\vfill
+			
+			\begin{flushright}
+				Дата здачі: \DTMtoday
+			\end{flushright}
+			
+			\vspace{5em}
+			КИЇВ -- \ReportYear
+		\end{center}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{2}
+	
+	\subsection*{Загальне завдання} 
+	
+	Реалізація моніторингу в Battlefield Management System:
+	
+	\begin{itemize}
+		\item Перевірка -- чи не перетнув Hive (чи один з дронів в mesh-мережі) зону дії РЕБ;
+		
+		\item Перевiрка -- чи не знаходяться 2 Hive надо близько один до одного і генерування команди на переміщення одному з них;
+		
+		\item Збереження і відтворення статусу.
+	\end{itemize}
+	
+	Система призначена для моделювання одночасної взаємодії з кількома роями дронів, що передбачає підключення до них, відображення їх місцеположення на інтерактивній мапі та передачу команд управління. З метою оптимізації структури мережі дронів, вона моделюється через один головний дрон (мастер-дрон).
+	
+	\image{5cm}{variant/diagram-hive}
+	
+	Архітектура рішення складається з двох основних підсистем:
+	
+	\begin{itemize}
+		\item \textbf{Центр комунікації} -- включає систему управління комунікацією, модуль візуалізації на мапі та шину даних для отримання подій із системи.
+		
+		\item \textbf{Емулятор рою дронів} (Hive 1, ... n) -- відповідає за симуляцію роботи кожного рою.
+	\end{itemize}
+	
+	\image{7.5cm}{variant/diagram-component}
+	
+	Частини системи мають комунікувати через HTTPS протокол (додатково за бажанням може бути розроблена комунікація по gRPC протоколу).
+	
+	\image{10cm}{variant/diagram-usecase}
+	
+	\textbf{Функціональні вимоги до застосунку за варіантом:} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-1 & Система BMS повинна підключатися до шини даних Communication Control та отримувати події телеметрії від системи Hive Mind. &  \\
+		\hline
+		
+		\hline
+		BMS-2 & Система BMS повинна відтворювати актуальний (фінальний) стан кожного об’єкта HiveMind на основі отриманих телеметричних подій. & Включаючи поточну позицію Hive Mind, її стан (рухається, стоїть, неактивний), факт перетину зони дії РЕБ. \\
+		\hline
+		
+		\hline
+		BMS-3 & Система BMS повинна зберігати актуальний стан об'єктів HiveMind у базі даних. & Тип бази даних визначається розробником. Модель даних стану повинна бути розроблена та задокументована в межах проєкту. \\
+		\hline
+	\end{tabular}
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		BMS-4 & Система BMS повинна отримувати та зберігати історію розміщення зон РЕБ у базі даних. & Для кожної зони необхідно фіксувати: статус активності (активна / неактивна), часові межі активності (з / по). \\
+		\hline
+		
+		\hline
+		BMS-5 & Система BMS повинна аналізувати отримані телеметричні дані для визначення, чи перетнув об’єкт HiveMind зону дії РЕБ. & Система отримує телеметрію, на основі цієї події проводиться аналіз. \\
+		\hline
+		
+		\hline
+		BMS-6 & Система BMS повинна надавати API-ендпойнти для отримання поточного стану системи та списку активних зон РЕБ & Протокол реалізації (REST API, gRPC або WebSocket) визначається розробником. \\
+		\hline
+		
+		\hline
+		BMS-7* & (Опціонально) Система BMS може реалізовувати авторизацію користувачів API-ендпойнтів. & Механізм авторизації (Basic Auth, OAuth2 тощо) визначається розробником. \\
+		\hline
+	\end{tabular} \\
+	
+	\textbf{Нефункціональні вимоги застосунку:}
+	
+	\begin{itemize}
+		\item Система має реалізовувати систему логування (в файл або \texttt{stdout}) з різними рівнями логування (\texttt{INFO}, \texttt{DEBUG}, \texttt{ERROR}, тощо). Додатковим плюсом буде реалізація системи логування і \texttt{APM} за допомогою протоколу Open Telemetry.
+		
+		\item Комунікація має бути реалізована за допомогою протоколу HTTPS (додатково можна реалізувати протокол gRPC)
+		
+		\item Додаткові бали будуть нараховані у випадку реалізації на GoLang, C++
+		або \textit{Rust}
+	\end{itemize}
+	
+	\newpage
+	
+	\subsection*{Завдання роботи}
+	
+	Використати будь який метод розгортання застосунку на сторонньому сервері (IaaS, PaaS, CaaS).
+	
+	\section*{Хід роботи.}
+
+	У цій роботі Battlefield Management System розгорнуто у двох публічних хмарах. Система викладача (Redis, Communication Control, вебмапа та емулятори роїв HiveMind) працює на віртуальній машині в Amazon Web Services, а BMS -- у кластері Kubernetes на віртуальній машині в Microsoft Azure. Для цього:
+
+	\begin{itemize}
+		\item сервіси BMS упаковано в контейнерні образи;
+		\item додано розподілене трасування за стандартом OpenTelemetry;
+		\item підготовлено маніфести Kubernetes і перевірено їх у локальному кластері;
+		\item налаштовано автоматичне збирання образів у GitHub Actions;
+		\item інфраструктуру обох хмар описано кодом (Terraform);
+		\item публічне API захищено протоколом HTTPS із сертифікатом Let's Encrypt.
+	\end{itemize}
+
+	Обрано модель IaaS (Infrastructure as a Service): хмара надає віртуальні машини, мережу та фаєрволи, а все програмне забезпечення встановлюється й налаштовується автоматично.
+
+	\image{11cm}{diagrams/deployment}
+
+	\subsection*{Контейнеризація сервісів}
+
+	Для трьох сервісів BMS написано один Dockerfile з багатоетапною збіркою (multi-stage build). Етап \texttt{builder} з повним інструментарієм Rust компілює всі три програми разом, а фінальні етапи беруть лише потрібний виконуваний файл. Потрібний образ обирається параметром \mbox{\texttt{-{}-target}}:
+
+	\begin{minted}{docker}
+		FROM rust:1.100-slim-trixie AS builder
+		WORKDIR /src
+		COPY Cargo.toml Cargo.lock clippy.toml ./
+		COPY crates ./crates
+		RUN --mount=type=cache,target=/usr/local/cargo/registry \
+		    --mount=type=cache,target=/src/target \
+		    cargo build --release --locked \
+		        -p bms-ingest -p bms-state -p bms-deconfliction \
+		 && mkdir /out \
+		 && cp target/release/bms-ingest target/release/bms-state \
+		       target/release/bms-deconfliction /out/
+
+		FROM gcr.io/distroless/cc-debian13:nonroot AS runtime
+		ENV RUST_LOG=info
+		ENV NO_COLOR=1
+
+		FROM runtime AS bms-state
+		COPY --from=builder /out/bms-state /usr/local/bin/
+		EXPOSE 9000
+		ENTRYPOINT ["bms-state"]
+	\end{minted}
+
+	Прийнято такі рішення:
+
+	\begin{itemize}
+		\item \textbf{Кеш збірки} (\texttt{-{}-mount=type=cache}). Завантажені бібліотеки та скомпільовані залежності зберігаються між збірками, тож зміна кількох рядків коду не спричиняє повторної компіляції всіх залежностей.
+		\item \textbf{Мінімальний образ виконання} (distroless). Він містить лише системну бібліотеку C і кореневі сертифікати, без оболонки та менеджера пакетів. Менше програм в образі -- менша поверхня атаки.
+		\item \textbf{Запуск без прав root.} Процес працює від користувача з ідентифікатором 65532.
+	\end{itemize}
+	
+	Відповідні розміри готових образів: \\
+
+	\noindent
+	\begin{tabular}{|p{8cm}|p{8cm}|}
+		\hline
+		\textbf{Образ} & \textbf{Розмір} \\
+		\hline
+		\texttt{bms-ingest} & 48,5 МБ \\
+		\hline
+		\texttt{bms-state} & 56,5 МБ \\
+		\hline
+		\texttt{bms-deconfliction} & 50,1 МБ \\
+		\hline
+	\end{tabular} \\
+
+	Файл Docker Compose з інфраструктурою BMS (RabbitMQ, PostgreSQL) доповнено трьома сервісами з профілем \texttt{app}. Команда \texttt{docker compose up} запускає лише інфраструктуру -- для розробки, коли сервіси запускаються через \texttt{cargo run}. Команда \texttt{docker compose -{}-profile app up} запускає всю систему в контейнерах. Сервіси приєднуються до мережі Docker системи викладача й звертаються до Redis і Communication Control за іменами контейнерів.
+
+	\subsection*{Розподілене трасування (OpenTelemetry)}
+
+	Журнали подій показують роботу окремого сервісу, але одна подія в BMS проходить через три сервіси та брокер повідомлень. Щоб простежити її шлях, застосовано розподілене трасування. Кожна операція -- це проміжок (span) з іменем, тривалістю, атрибутами та посиланням на батьківський проміжок. Усі проміжки, спричинені однією початковою подією, утворюють одне трасування (trace) зі спільним ідентифікатором.
+
+	У спільній бібліотеці \texttt{bms-common} модуль журналювання замінено модулем \texttt{telemetry}. Якщо задано змінну \texttt{OTEL\_EXPORTER\_OTLP\_ENDPOINT}, проміжки бібліотеки \texttt{tracing} перетворюються на проміжки OpenTelemetry. Фоновий потік надсилає їх пакетами за протоколом OTLP до Jaeger -- системи збору та перегляду трасувань.
+
+	Контекст трасування передається між сервісами у форматі W3C Trace Context всередині самої події, а не в заголовках AMQP. Причина -- Transactional Outbox: подію публікує окрема фонова задача, можливо, значно пізніше за створення події, і на момент публікації батьківського проміжку вже не існує.
+
+	\begin{minted}{rust}
+		pub struct Envelope {
+		    pub event_id: Uuid,
+		    pub occurred_at: DateTime<Utc>,
+		    /// Trace context of the span that created the event.
+		    #[serde(default, skip_serializing_if = "TraceContext::is_empty")]
+		    pub trace_context: TraceContext,
+		    #[serde(flatten)]
+		    pub event: Event,
+		}
+
+		impl Envelope {
+		    pub fn new(event: Event) -> Self {
+		        Self {
+		            event_id: Uuid::new_v4(),
+		            occurred_at: Utc::now(),
+		            trace_context: telemetry::current_context(),
+		            event,
+		        }
+		    }
+		}
+	\end{minted}
+
+	Інші місця, де створюються проміжки:
+
+	\begin{itemize}
+		\item \texttt{bms-ingest} створює кореневий проміжок \texttt{receive HiveChannel} для кожного повідомлення шини.
+		\item Брокерна частина \texttt{bms-common} створює проміжки \texttt{publish} і \texttt{consume}, які продовжують трасування з конверта події.
+		\item Двигун саги виконує дії у власному такті, тож без додаткових заходів вони потрапили б в окреме трасування. Тому сага зберігає контекст тривоги в базі даних (міграція \texttt{0003\_trace\_context.sql}), і кроки двигуна та HTTP-запит до Communication Control продовжують те саме трасування.
+	\end{itemize}
+
+	Трасування однієї саги:
+
+	\begin{minted}{text}
+		    0 ms  bms-ingest         receive HiveChannel
+		  0.1 ms  bms-ingest         publish hive.telemetry
+		  5.3 ms  bms-state          consume hive.telemetry
+		  342 ms  bms-state          publish alert.proximity
+		  359 ms  bms-deconfliction  consume alert.proximity
+		  729 ms  bms-deconfliction  publish saga.started
+		 1145 ms  bms-deconfliction  saga start attempt
+		 1153 ms  bms-deconfliction  PATCH /api/v1/client/hive
+		 1262 ms  bms-state          consume saga.command_sent
+	\end{minted}
+
+	Трасування показує, де витрачається час. Обробка подій займає мілісекунди, а основні затримки дають опитування таблиці outbox (до 500 мс) і такт двигуна саги (1 с).
+
+	\image{5cm}{jaeger-saga}
+
+	\subsection*{Kubernetes}
+
+	Kubernetes -- це оркестратор контейнерів. На відміну від Docker Compose, який лише запускає контейнери за списком, Kubernetes постійно приводить систему до описаного бажаного стану: перезапускає збійні контейнери, не спрямовує трафік на неготові, оновлює версії за обраною стратегією.
+
+	Маніфести організовано за допомогою Kustomize:
+
+	\begin{itemize}
+		\item \texttt{infra/k8s/base} -- опис, спільний для всіх середовищ;
+		\item \texttt{infra/k8s/overlays/kind} -- доповнення для локального кластера;
+		\item \texttt{infra/k8s/overlays/azure} -- доповнення для хмари.
+	\end{itemize}
+	
+	Компоненти: \\
+	
+	\noindent
+	\begin{tabular}{|p{3.4cm}|p{4.2cm}|p{8.4cm}|}
+		\hline
+		\textbf{Компонент} & \textbf{Об'єкт Kubernetes} & \textbf{Причина} \\
+		\hline
+		PostgreSQL, RabbitMQ & StatefulSet & Стабільне ім'я поду (\texttt{postgres-0}) та власний постійний том даних (PersistentVolumeClaim) \\
+		\hline
+	\end{tabular}
+
+	\noindent
+	\begin{tabular}{|p{3.4cm}|p{4.2cm}|p{8.4cm}|}
+		\hline
+		\texttt{bms-ingest}, \texttt{bms-deconfliction} & Deployment, 1 репліка, стратегія Recreate & Під час оновлення старий под зупиняється до запуску нового. Стратегія RollingUpdate на певний час запустила б два екземпляри, і \texttt{bms-ingest} публікував би кожне повідомлення двічі \\
+		\hline
+		\texttt{bms-state}, Jaeger & Deployment & Сервіси без власного стану на диску \\
+		\hline
+		Налаштування & ConfigMap & Адреси Redis, Communication Control, Jaeger \\
+		\hline
+		Паролі & Secret & Паролі баз даних, RabbitMQ і Redis \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Рядки підключення формуються з паролів у Secret за допомогою посилань на змінні середовища:
+
+	\begin{minted}{yaml}
+		env:
+		  - name: DB_PASSWORD
+		    valueFrom: { secretKeyRef: { name: bms-secrets, key: STATE_DB_PASSWORD } }
+		  - name: DATABASE_URL
+		    value: postgres://bms_state:$(DB_PASSWORD)@postgres:5432/state
+	\end{minted}
+
+	Для \texttt{bms-state} задано три перевірки стану: \\
+	
+	\noindent
+	\begin{tabular}{|p{2.5cm}|p{6.4cm}|p{7.1cm}|}
+		\hline
+		\textbf{Перевірка} & \textbf{Питання} & \textbf{Наслідок невдачі} \\
+		\hline
+		startup & Чи запустився HTTP-сервер (до 5 хв, бо сервіс спочатку чекає на базу даних) & Інші перевірки не виконуються \\
+		\hline
+		readiness & Чи може сервіс обробляти запити & Сервіс Kubernetes не спрямовує на под трафік \\
+		\hline
+		liveness & Чи сервіс ще працює & Контейнер перезапускається \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Без перевірки startup перевірка liveness перезапускала \texttt{bms-state}, поки той очікував на PostgreSQL. Контейнери сервісів працюють без прав root, з файловою системою лише для читання та без додаткових привілеїв Linux. PostgreSQL і RabbitMQ також запускаються від власних користувачів образів. Для RabbitMQ це виявилося обов'язковим: перевірка готовності, запущена від root, створювала службовий файл \texttt{.erlang.cookie} з правами лише для root, і брокер не міг його прочитати.
+
+	Генератори Kustomize додають до імен ConfigMap і Secret хеш вмісту (наприклад, \texttt{bms-config-kt2fkf8kfd}). Тож зміна налаштувань змінює ім'я, і поди автоматично перезапускаються з новими значеннями.
+
+	Маніфести перевірено в локальному кластері kind (Kubernetes in Docker), де вузол кластера є контейнером Docker. Вузол приєднано до мережі системи викладача, а порти API, Jaeger і RabbitMQ прокинуто на хост.
+
+	\image{4cm}{pods-list}
+
+	\subsection*{Збирання образів (GitHub Actions)}
+
+	Хмарні сервери не збирають образи самі: компіляція Rust і .NET на машині з 2-4 ГБ пам'яті повільна й ненадійна. Тому кожне надсилання змін у гілку \texttt{main} запускає в GitHub Actions збирання чотирьох образів і їхню публікацію в GitHub Container Registry:
+
+	\begin{itemize}
+		\item \texttt{ghcr.io/xairaven/bms-ingest}, \texttt{bms-state}, \texttt{bms-deconfliction} -- сервіси BMS;
+		\item \texttt{ghcr.io/xairaven/hivemind} -- емулятор рою з коду викладача, для якого офіційного образу немає.
+	\end{itemize}
+
+	Кожен образ отримує два теги: \texttt{latest} і \texttt{sha-<коміт>}. Другий дозволяє закріпити конкретну збірку. Для публікації використовується тимчасовий токен, який GitHub видає кожному запуску, тож особисті паролі не потрібні. Шари образів кешуються між запусками.
+
+	\image{10cm}{gh-action-packages}
+
+	\subsection*{Вибір хмар}
+
+	Систему розгорнуто у двох хмарах. Розподіл зроблено за межею між системами: система викладача в одній хмарі, BMS -- в іншій. Мережевий зв'язок між ними проходить через інтернет, і система вже розрахована на збої такого зв'язку: перепідключення до Redis, пропуск невдалого опитування зон, крайні терміни саги.
+
+	Під час вибору довелося врахувати обмеження студентських облікових записів: \\
+	
+	\noindent
+	\begin{tabular}{|p{3.2cm}|p{7.4cm}|p{6.3cm}|}
+		\hline
+		\textbf{Хмара} & \textbf{Обмеження} & \textbf{Рішення} \\
+		\hline
+		AWS (Free plan, кредити \$120) & Політика організації (Service Control Policy) дозволяє EC2 лише в регіоні \texttt{eu-north-1}; безкоштовні типи машин: \texttt{t3/t4g.micro}, \texttt{t3/t4g.small}, \texttt{c7i-flex.large}, \texttt{m7i-flex.large} & Стокгольм, \texttt{t3.small} (2 vCPU, 2 ГБ) для системи викладача \\
+		\hline
+		Azure for Students (кредити \$100) & Дозволено 5 регіонів; у \texttt{germanywestcentral} та \texttt{switzerlandnorth} недоступні жодні потрібні розміри машин & Копенгаген (\texttt{denmarkeast}), \texttt{Standard\_B2als\_v2} (2 vCPU, 4 ГБ) для BMS \\
+		\hline
+	\end{tabular} \\
+
+	Обидва дата-центри розташовані на півночі Європи, затримка між ними становить близько 10 мс.
+
+	\subsection*{Інфраструктура як код (Terraform)}
+
+	Усі ресурси обох хмар описано однією конфігурацією Terraform (виконується OpenTofu -- відкритою реалізацією Terraform) у каталозі \texttt{infra/cloud}. Інфраструктуру можна відтворити командою \texttt{tofu apply} і повністю видалити командою \texttt{tofu destroy}. \\
+
+	\noindent
+	\begin{tabular}{|p{2.6cm}|p{14cm}|}
+		\hline
+		\textbf{Хмара} & \textbf{Ресурси} \\
+		\hline
+		AWS & Ключ SSH, група безпеки (фаєрвол) з правилами, статична адреса Elastic IP, віртуальна машина EC2 з Ubuntu 26.04 \\
+		\hline
+		Azure & Група ресурсів, віртуальна мережа й підмережа, статична публічна адреса з DNS-іменем \texttt{bms-pmwgrs.denmarkeast.cloudapp.azure.com}, група безпеки мережі (NSG), мережевий інтерфейс, віртуальна машина з Ubuntu 24.04 \\
+		\hline
+		Спільне & Адреса адміністратора (визначається автоматично), п'ять згенерованих паролів, файли налаштувань для Kubernetes \\
+		\hline
+	\end{tabular}
+
+	Фаєрвол кожної хмари має знати адресу іншої. Якби адреси з'являлися разом із віртуальними машинами, виникла б циклічна залежність. Тому статичні адреси є окремими ресурсами, які створюються до фаєрволів і машин:
+
+	\begin{minted}{terraform}
+		locals {
+		  aws_ip   = aws_eip.hiveemulator.public_ip
+		  azure_ip = azurerm_public_ip.bms.ip_address
+		}
+
+		# Redis: only bms-ingest (Azure) subscribes to the bus.
+		resource "aws_vpc_security_group_ingress_rule" "redis" {
+		  security_group_id = aws_security_group.hiveemulator.id
+		  cidr_ipv4         = "${local.azure_ip}/32"
+		  ip_protocol       = "tcp"
+		  from_port         = 6379
+		  to_port           = 6379
+		}
+	\end{minted}
+
+	\noindent
+	\begin{tabular}{|p{4.6cm}|p{3cm}|p{8.8cm}|}
+		\hline
+		\textbf{Порт} & \textbf{Сервер} & \textbf{Звідки дозволено} \\
+		\hline
+		22 (SSH) & обидва & лише адреса адміністратора \\
+		\hline
+		6379 (Redis) & AWS & лише адреса Azure; Redis також вимагає пароль \\
+		\hline
+		8080 (Communication Control) & AWS & адреса Azure та адміністратора (Swagger, мапа в браузері) \\
+		\hline
+		8081 (мапа викладача) & AWS & лише адреса адміністратора \\
+		\hline
+		6443 (Kubernetes API) & Azure & лише адреса адміністратора \\
+		\hline
+		80, 443 (BMS API) & Azure & усі \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Програмне забезпечення встановлюється під час першого запуску машини за допомогою cloud-init:
+
+	\begin{itemize}
+		\item на AWS -- Docker і файл Compose системи викладача, де Redis запускається з паролем, образ HiveMind береться з GitHub Container Registry, а мапа звертається до Communication Control за публічною адресою;
+		\item на Azure -- k3s, повноцінний Kubernetes в одному виконуваному файлі, з вбудованим контролером вхідного трафіку Traefik і локальним сховищем томів.
+	\end{itemize}
+
+	Паролі генерує Terraform. Вони зберігаються лише у файлі стану на машині адміністратора та у файлі \texttt{secrets.env}, з якого Kustomize створює Secret. Обидва файли виключено з репозиторію.
+	
+	\newpage
+
+	Додатково на EC2 увімкнено IMDSv2: службова адреса метаданих машини, через яку видаються облікові дані AWS, відповідає лише на запити з токеном. Це захищає від атак типу SSRF.
+	
+	\image{5cm}{tofu-output}
+	
+	Ресурси AWS:
+	
+	\image{2cm}{aws-ec2}
+	
+	Ресурси Azure:
+	
+	\image{5cm}{azure-resources}
+
+	\subsection*{HTTPS}
+
+	Публічне API BMS доступне за протоколом HTTPS. Traefik, вбудований у k3s, отримує сертифікат у Let's Encrypt для DNS-імені, яке безкоштовно надає Azure. Володіння доменом підтверджується HTTP-запитом на порт 80 (перевірка HTTP-01). Сертифікат зберігається на постійному томі й автоматично продовжується. Усі інші запити на порт 80 перенаправляються на HTTPS. Налаштування Traefik задано об'єктом HelmChartConfig, а маршрут до \texttt{bms-state} -- об'єктом Ingress:
+
+	\begin{minted}{yaml}
+		apiVersion: networking.k8s.io/v1
+		kind: Ingress
+		metadata:
+		  name: bms-state
+		  namespace: bms
+		  annotations:
+		    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+		    traefik.ingress.kubernetes.io/router.tls: "true"
+		    traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+		spec:
+		  ingressClassName: traefik
+		  rules:
+		    - host: BMS_HOST # replaced from cloud.env
+		      http:
+		        paths:
+		          - path: /
+		            pathType: Prefix
+		            backend:
+		              service:
+		                name: bms-state
+		                port:
+		                  name: http
+		  tls:
+		    - hosts:
+		        - BMS_HOST
+	\end{minted}
+
+	Між хмарами трафік до Redis і Communication Control не шифрується: протоколи системи викладача не підтримують TLS. Цей трафік захищено обмеженням фаєрвола (лише адреса Azure) і паролем Redis. Повне шифрування можна додати тунелем WireGuard між машинами.
+	
+	\image{3cm}{http-secure}
+
+	Після публікації в інтернеті API стало доступним будь-кому, тож важливою стала авторизація (BMS-7, описана в лабораторній роботі №3): кожен запит до \texttt{/api/v1/*} повинен містити токен доступу \texttt{Authorization: Bearer <токен>}. Для хмари токен довжиною 40 символів генерує Terraform разом з іншими паролями. Він потрапляє до Kubernetes Secret, звідки \texttt{bms-state} отримує його через змінну \texttt{BMS\_API\_TOKENS}, а адміністратор -- командою \texttt{tofu output -raw api\_token}. Перевірено, що без токена й з неправильним токеном API відповідає \texttt{401}, з правильним -- \texttt{200}, а локальний токен розробки в хмарі не приймається.
+
+	\image{4cm}{bearer-curl}
+
+	\subsection*{Розгортання та перевірка}
+
+	Порядок розгортання:
+
+	\begin{minted}{bash}
+		cd infra/cloud
+		tofu apply
+		ssh -i ~/.ssh/bms-cloud/bms-cloud azureuser@<azure ip> sudo cat /etc/rancher/k3s/k3s.yaml \
+		  | sed "s/127.0.0.1/<dns name>/" > kubeconfig
+		cd ../..
+		export KUBECONFIG=infra/cloud/kubeconfig
+		kubectl apply -k infra/k8s/overlays/azure
+	\end{minted}
+
+	Перевірки на розгорнутій системі:
+
+	\begin{itemize}
+		\item з Azure до Communication Control на AWS -- відповідь за 57 мс;
+		\item Redis на AWS доступний з Azure лише з паролем (\texttt{NOAUTH Authentication required}), а з інших адрес з'єднання блокується;
+		\item HTTP-запит до API перенаправляється на HTTPS (301), сертифікат Let's Encrypt проходить перевірку;
+		\item рій 2 відправлено через Communication Control на AWS до рою 1. Зближення виявлено в Azure, сага пройшла всі етапи й розвела рої на 659 м.
+	\end{itemize}
+
+	Повний шлях події між хмарами: телеметрія рою на AWS $\rightarrow$ Redis $\rightarrow$ \texttt{bms-ingest} в Azure $\rightarrow$ RabbitMQ $\rightarrow$ \texttt{bms-state} $\rightarrow$ \texttt{bms-deconfliction} $\rightarrow$ команда до Communication Control на AWS.
+
+	Мапа викладача на AWS:
+	
+	\image[width=18cm]{12cm}{lecturers-map-aws}
+	
+	Настільний застосунок \texttt{bms-ui} підключається до хмарного API через змінні \texttt{BMS\_API\_URL} (адреса) і \texttt{BMS\_API\_TOKEN} (токен доступу):
+	
+	\image{7cm}{bms-ui-cloud}
+
+	\subsection*{Проблеми під час розгортання}
+	
+	Під час розгортання виникли деякі проблеми: \\ 
+	
+	\noindent
+	\begin{tabular}{|p{6.2cm}|p{10.2cm}|}
+		\hline
+		\textbf{Проблема} & \textbf{Рішення} \\
+		\hline
+		AWS відхилив опис групи безпеки & Опис може містити лише обмежений набір символів, апостроф до нього не входить. Опис змінено \\
+		\hline
+		Azure: підписку не зареєстровано для \texttt{Microsoft.Network} & Одноразова реєстрація постачальників ресурсів \texttt{Microsoft.Network} і \texttt{Microsoft.Compute} \\
+		\hline
+		Azure: потрібні розміри машин недоступні в більшості дозволених регіонів & Перевірка доступності в усіх п'яти регіонах, вибір \texttt{denmarkeast} \\
+		\hline
+		PostgreSQL на першій машині Azure: утиліта \texttt{gosu} зависала, а процеси PostgreSQL продовжували роботу лише після власних таймаутів & PostgreSQL запускається одразу від користувача \texttt{postgres} (без \texttt{gosu}). Машину перестворено, і на новій проблема не повторилася з тим самим ядром. Точну причину встановити не вдалося \\
+		\hline
+		Let's Encrypt не зміг з'єднатися з портом 80 & Перша спроба відбулася через 2 с після запуску Traefik, коли перенаправлення портів k3s ще не працювало. Повторна спроба після перезапуску Traefik успішна \\
+		\hline
+	\end{tabular}
+
+	\noindent
+	\begin{tabular}{|p{6.2cm}|p{10.2cm}|}
+		\hline
+		RabbitMQ не запускався після перезапуску поду: \texttt{Cookie file must be accessible by owner only} & Параметр \texttt{fsGroup} за замовчуванням під час кожного запуску поду надає групі права на всі файли тому, зокрема на службовий файл Erlang. Встановлено \texttt{fsGroupChangePolicy: OnRootMismatch}: права змінюються лише для нового тому \\
+		\hline
+	\end{tabular} \\
+
+	\subsection*{Вартість}
+	
+	Звичайно, при роботі треба зважати на вартість компонентів: \\
+
+	\noindent
+	\begin{tabular}{|p{2.0cm}|p{7.6cm}|p{2.4cm}|p{3.6cm}|}
+		\hline
+		\textbf{Хмара} & \textbf{Складові} & \textbf{Година} & \textbf{Вистачить на} \\
+		\hline
+		AWS & \texttt{t3.small}, публічна IPv4, диск 20 ГБ & $\approx$ \$0,03 & $\approx$ 4000 год \\
+		\hline
+		Azure & \texttt{B2als\_v2}, публічна IP, диск 30 ГБ & $\approx$ \$0,05 & $\approx$ 2000 год \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Кредитів достатньо для безперервної роботи обох машин понад два місяці. Для контролю витрат в AWS слід налаштувати бюджет зі сповіщенням (AWS Budgets), а після завершення роботи видалити всі ресурси командою \texttt{tofu destroy}.
+
+	\subsection*{Висновок}
+
+	У ході лабораторної роботи Battlefield Management System розгорнуто у двох публічних хмарах за моделлю IaaS. Система викладача працює в Amazon Web Services, а BMS -- у кластері Kubernetes (k3s) у Microsoft Azure. Обидві системи взаємодіють через інтернет. Повний сценарій -- від телеметрії рою до автоматичного розведення роїв сагою -- перевірено між хмарами.
+
+	Сервіси упаковано в мінімальні контейнерні образи без прав root, які автоматично збираються й публікуються в GitHub Actions. Інфраструктуру обох хмар описано кодом Terraform і створено однією командою. Зокрема, фаєрвол кожної хмари автоматично дозволяє доступ лише з адреси іншої хмари та адміністратора. Розгортання в Kubernetes описано маніфестами Kustomize зі спільною основою та окремими доповненнями для локального кластера й хмари. Перевірки стану забезпечують автоматичне відновлення сервісів, а стратегія Recreate гарантує, що сервіси з одним екземпляром не запускаються двічі під час оновлення.
+
+	Публічне API захищено протоколом HTTPS із сертифікатом Let's Encrypt, що автоматично продовжується, і токеном доступу, який генерується під час створення інфраструктури. Паролі генеруються автоматично й не потрапляють до репозиторію. Розподілене трасування OpenTelemetry показує шлях кожної події через усі сервіси, включно з командами саги, і дозволяє визначити, де саме витрачається час.
+	
+\end{document}
