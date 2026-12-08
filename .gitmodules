@@ -25,3 +25,6 @@
 [submodule "11thSemester/Design-Distributed-Systems/project"]
 	path = 11thSemester/Design-Distributed-Systems/project
 	url = https://github.com/xairaven/KPI-DSSMD
+[submodule "11thSemester/Microservices/project"]
+	path = 11thSemester/Microservices/project
+	url = https://github.com/xairaven/KPI-MBAI

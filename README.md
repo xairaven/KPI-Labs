@@ -89,6 +89,6 @@ X | Kotlin | [Сучасні мобільні операційні систем�
 X | CUDA | [Технології графічного процесінгу](./10thSemester/Graphics-Processing-Technologies/)
 X | C, AVR Assembly | [Технології та методика програмування вбудованих систем](./10thSemester/Embedded/)
 XI | draw.io, Jira, Figma | [Бізнес-аналіз в ІТ](./11thSemester/Business-Analysis/)
+XI | Rust, Terraform | [Інтеграція застосувань на основі мікросервісного підходу](./11thSemester/Microservices/)
 XI | Rust, TypeScript | [Проектування програмних систем для мобільних пристроїв](./11thSemester/Mobile-Systems-Design/)
 XI | Rust, PostgreSQL | [Проектування розподілених систем](./11thSemester/Design-Distributed-Systems/)
-

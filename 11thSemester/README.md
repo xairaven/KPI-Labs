@@ -10,8 +10,9 @@
 [![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=Terraform&logoColor=FFFFFF)](#)
 
 1. Бізнес-аналіз в ІТ
-2. Проектування програмних систем для мобільних пристроїв
-3. Проектування розподілених систем
+2. Інтеграція застосувань на основі мікросервісного підходу
+3. Проектування програмних систем для мобільних пристроїв
+4. Проектування розподілених систем
 
 Використовуйте розміщені матеріали **виключно** для самоперевірки.
 
@@ -19,5 +20,6 @@
 Технічний стек | Дисципліна | Англійською
 -------------- | ---------- | -----------------
 draw.io, Jira, Figma | [Бізнес-аналіз в ІТ](./Business-Analysis/) | IT Business Analysis
+Rust, Terraform | [Інтеграція застосувань на основі мікросервісного підходу](./Microservices/) | Microservice-Based Application Integration
 Rust, TypeScript, React | [Проектування програмних систем для мобільних пристроїв](./Mobile-Systems-Design/) | Designing Software Systems for Mobile Devices
 Rust, PostgreSQL | [Проектування розподілених систем](./Design-Distributed-Systems/) | Design of Distributed Systems
