@@ -1,0 +1,475 @@
+\documentclass[14pt, a4paper]{extreport}
+
+\usepackage{kpi-lab}
+\usepackage{array}
+\input{data}
+
+\begin{document}
+	\pagenumbering{gobble}
+	
+	\begin{titlepage}
+		\begin{center}
+			\normalsize
+			Національний технічний університет України\\
+			«Київський політехнічний інститут імені Ігоря Сікорського» \\[0.5em]
+			Факультет інформатики та обчислювальної техніки\\
+			Кафедра обчислювальної техніки
+			
+			\vfill
+			
+			{\large \textbf{ЗВІТ}\\[0.5em]}
+			{з лабораторної роботи №\LabNumber \\}
+			{з дисципліни <<\CourseTitle>>}
+			
+			\vspace{2em}
+			
+			{\textbf{<<\Topic>>}}
+			
+			\vspace{1em}
+			
+			{\textbf{Варіант -- \Variant}}
+			
+			\vfill
+			
+			\begin{flushright}
+				Виконав: \\ студент \CourseNumber{} курсу, групи \StudentGroup \\
+				\StudentName \\[1em]
+				Перевірив: \\ \Teacher
+			\end{flushright}
+			
+			\vfill
+			
+			\begin{flushright}
+				Дата здачі: \DTMtoday
+			\end{flushright}
+			
+			\vspace{5em}
+			КИЇВ -- \ReportYear
+		\end{center}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{2}
+	
+	\subsection*{Загальне завдання} 
+	
+	Треба реалізувати емулятор Hive Mind на мові програмування Python/GoLang/C++/\textit{Rust}. Застосунок має задовольняти всім функціональним і нефункціональним вимогам описаним нижче. В якості Communication Control має бути використаний вже розроблений і
+	розгорнутий модуль. Реалізувати протокол комунікації на RPC/Socket (не REST/HTTP).
+	
+	Застосунок призначений для моделювання одночасної взаємодії з кількома роями дронів, що передбачає підключення до дронів, відображення їх місцеположення на інтерактивній мапі та передачу команд управління. З метою оптимізації структури мережі дронів, вона моделюється через один головний дрон (мастер-дрон).
+	
+	\image{6cm}{variant/diagram-hive}
+	
+	Архітектура рішення складається з двох основних підсистем:
+	
+	\begin{itemize}
+		\item \textbf{Центр комунікації} -- включає систему управління комунікацією, модуль візуалізації на мапі та шину даних для отримання подій із системи.
+		
+		\item \textbf{Емулятор рою дронів} \texttt{(Hive 1, ... n) } -- відповідає за симуляцію роботи кожного рою.
+	\end{itemize}
+	
+	\image{6cm}{variant/diagram-component}
+	
+	Частини системи мають комунікувати через HTTPS протокол (додатково за бажанням може бути розроблена комунікація по gRPC протоколу).
+	
+	\textbf{Функціональні вимоги до застосунку за варіантом:} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		HM-1 & HiveMind при старті має ініціювати підключення до центру керування відправивши запит на підключення. & Якщо не вдалось встановити підключення до центру керування, то система має продовжувати відправляти запити з певним інтервалом допоки підключення не буде встановлене. \\
+		\hline
+		
+		\hline
+		HM-2 & У відповідь на ініціалізацію підключення, центр комунікацій поверне початковий стан системи. Він має бути збережений в системі і використовуватись для подальших розрахунків. & Координати області полігону (GPS), початкові координати рою (GPS), початкова висота рою, його швидкість, інтервал оновлення телеметрії, ping-інтервал. \\
+		\hline
+		
+		\hline
+		HM-3 & HiveMind має відправляти поточний стан системи зі заданим інтервалом на центр керування. & Поточна GPS координата в рамках полігону, швидкість, висота​, стан (Стоп, Переміщення, Помилка)​. \\
+		\hline
+		
+		\hline
+		HM-4 & HiveMind має надавати \texttt{endpoint} для отримання команд від центру керування & Стоп, Перемістись в координати, Надай телеметрію, Онови стан зон дії РЕБу​. \\
+		\hline
+		
+		\hline
+		HM-5 & При отриманні команди <<Переміститись в координати>> система має почати емуляцію руху зі заданою швидкістю. Стан системи змінюється на <<Рух>>. &  \\
+		\hline
+		
+		\hline
+		HM-6 & При отриманні команди <<Стоп>> система має припинити рух і перейти в стан <<Стоп>>. & \\
+		\hline
+		
+		\hline
+		HM-7 & При отриманні команди <<надати телеметрію>> система відправляє поточний стан системи (див. HM-3). & \\
+		\hline
+	\end{tabular} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		HM-8 & HiveMind має надавати \texttt{endpoint} для реалізації Ping механізму. Центр комунікації буде посилати запит на перевірку підключення. & \\
+		\hline
+		
+		\hline
+		HM-9 & HiveMind має посилати Ping запит на центр керування з заданим інтервалом. Якщо центр комунікації не відповідає впродовж 10 запитів, то рій переходить в стан <<Помилка>> і намагається ініціювати нове підключення. & \\
+		\hline
+	\end{tabular} \\
+	
+	\textbf{Нефункціональні вимоги застосунку:}
+	
+	\begin{itemize}
+		\item Система має реалізовувати систему логування (в файл або \texttt{stdout}) з різними рівнями логування (\texttt{INFO}, \texttt{DEBUG}, \texttt{ERROR}, тощо). Додатковим плюсом буде реалізація системи логування і APM за допомогою Open Telemetry протоколу;
+		
+		\item Комунікація має бути реалізована за допомогою протоколу HTTPS (додатково можна реалізувати протокол gRPC);
+		
+		\item Додаткові бали будуть нараховані у випадку реалізації HiveMind на GoLang, C++ або \textit{Rust}.
+	\end{itemize}
+	
+	\newpage
+	
+	\subsection*{Завдання роботи}
+	
+	Використати будь який метод розгортання застосунку на сторонньому сервері (IaaS, PaaS, CaaS).
+	
+	\section*{Хід роботи.}
+
+	Метою роботи є розгортання системи на сторонніх серверах. До цієї роботи вся система працювала на ноутбуці: Communication Control викладача (далі -- CC) з Redis і картою, шлюз \texttt{cc-gateway} і рої. У цій роботі сервіси спершу зібрано в контейнерні образи, які автоматично публікуються з GitHub Actions, а потім розгорнуто у двох хмарах: CC, карта і шлюз -- на віртуальній машині в AWS (IaaS), рої -- в Azure Container Apps (CaaS). Уся інфраструктура описана кодом на OpenTofu, а зв'язок між хмарами йде через публічний інтернет, тому всі його ділянки захищено TLS: HTTPS для CC і карти та взаємний TLS (mTLS) для gRPC-зв'язку роїв зі шлюзом.
+
+	\subsection*{Архітектура розгортання}
+
+	Система розподілена між двома хмарами, так що кожна з них виконує свою роль, а зв'язок між ними повторює реальний сценарій: рої не знаходяться в одній мережі з центром керування.
+
+	\image{7.1cm}{diagrams/deployment}
+	
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{7cm}|}
+		\hline
+		\textbf{Де} & \textbf{Що} & \textbf{Чому так} \\
+		\hline
+		AWS EC2 (eu-north-1), IaaS & Redis, CC, карта, \texttt{cc-gateway}, Caddy у Docker Compose & CC викладача -- це набір контейнерів зі спільною мережею; один сервер із фіксованою IP-адресою, на яку дзвонять рої \\
+		\hline
+	\end{tabular}
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{7cm}|}
+		\hline
+		Azure Container Apps (germany\-west\-central), CaaS & \texttt{hive-1}, \texttt{hive-2} (gRPC через шлюз), \texttt{hive-3} (напряму по HTTPS) & Рій -- це один незалежний контейнер; керована платформа запускає його без сервера, перезапускає при збої і збирає логи \\
+		\hline
+		GitHub & CI, збирання образів, реєстр \texttt{ghcr.io} & Образи збираються з кожного коміту й доступні обом хмарам \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Обидва способи підключення роїв, реалізовані в попередніх роботах, працюють і в хмарі. Рої 1 і 2 відкривають gRPC-стрім до шлюзу на порту 50051 з mTLS, а шлюз розмовляє з CC всередині Docker-мережі сервера. Рій 3 підключається до CC напряму через HTTPS, а CC викликає його у відповідь через HTTPS-вхід (ingress) Container Apps.
+
+	\subsection*{Контейнерні образи}
+
+	Обидва сервіси збираються одним багатоетапним \texttt{Dockerfile}. Етап збирання компілює обидва бінарні файли разом, а кожен кінцевий етап бере лише один із них. Кінцевий образ побудовано на \texttt{distroless}: у ньому є лише glibc і кореневі сертифікати, без оболонки і менеджера пакетів, а процес працює від непривілейованого користувача (UID 65532). Розмір кожного образу -- близько 54~МБ.
+
+	\begin{minted}{docker}
+		RUN --mount=type=cache,target=/usr/local/cargo/registry \
+		    --mount=type=cache,target=/src/target \
+		    cargo build --release --locked -p hivemind -p cc-gateway \
+		 && mkdir /out \
+		 && cp target/release/hivemind target/release/cc-gateway /out/
+
+		FROM gcr.io/distroless/cc-debian13:nonroot AS runtime
+		ENV RUST_LOG=info
+		ENV NO_COLOR=1
+
+		FROM runtime AS hivemind
+		COPY --from=builder /out/hivemind /usr/local/bin/
+		ENTRYPOINT ["hivemind"]
+	\end{minted}
+
+	Кеш-монтування зберігають завантажені й скомпільовані залежності між збираннями, тож зміна одного рядка коду не перекомпільовує tonic і OpenTelemetry. Змінна \texttt{NO\_COLOR} вимикає кольорові коди в логах, бо в контейнері немає терміналу, а логи читаються з Log Analytics.
+
+	Перед хмарою вся система запускається локально одним файлом \texttt{infra/compose.yml}: CC, Redis і карта викладача, шлюз, три рої і Grafana LGTM. Він використовує ті самі образи й ті самі змінні оточення, що й хмара, тому локальний запуск -- це перевірка конфігурації перед розгортанням.
+
+	\subsection*{Неперервна інтеграція і публікація образів}
+
+	У репозиторії два робочі процеси GitHub Actions. \texttt{CI} запускається на кожен коміт і виконує те саме, що команда \texttt{just ci} локально: форматування, clippy, тести (nextest), перевірку залежностей (cargo-deny) і перевірку gRPC-контракту. \texttt{Images} запускається на коміти в \texttt{main}, що змінюють код, збирає обидва образи і публікує їх у GitHub Container Registry з двома тегами: \texttt{latest} і \texttt{sha-<коміт>}. Публікація використовує токен самого робочого процесу, тож особистий токен не потрібен. \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{6cm}|>{\raggedright\arraybackslash}p{10cm}|}
+		\hline
+		\textbf{Образ} & \textbf{Що в ньому} \\
+		\hline
+		\texttt{ghcr.io/xairaven/ hivemind-emulator} & Рій (обидва режими зв'язку) \\
+		\hline
+		\texttt{ghcr.io/xairaven/ cc-gateway} & Шлюз між gRPC і HTTP-протоколом CC \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Тег з хешем коміту важливий для Container Apps: платформа створює нову ревізію застосунку лише тоді, коли змінюється його опис. Якщо образ завжди називається \texttt{latest}, новий образ просто не буде завантажений. Тому рої в хмарі розгортаються з конкретним тегом \texttt{sha-<коміт>}, і кожне оновлення -- це явна нова ревізія.
+
+	\image{8cm}{github}
+
+	CI також виявив помилку, що не проявлялася локально: тест руху роя падав за тайм-аутом. Тести використовували фіксовані порти з діапазону 49152--65535, з якого операційна система роздає порти для вихідних з'єднань; на навантаженій машині CI порт виявлявся зайнятим, і рій не міг підключитися. Фіксовані порти тестів перенесено нижче 32768.
+
+	\subsection*{Інфраструктура як код}
+
+	Усі хмарні ресурси описані в каталозі \texttt{infra/cloud} мовою OpenTofu (відкрите відгалуження Terraform). Одна команда \texttt{tofu apply} створює все в обох хмарах, а \texttt{tofu destroy} -- видаляє, тож середовище можна підняти для демонстрації і прибрати, коли воно не потрібне. \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+		\hline
+		\textbf{Файл} & \textbf{Зміст} \\
+		\hline
+		\texttt{versions.tf} & Провайдери \texttt{aws}, \texttt{azurerm}, \texttt{http} із зафіксованими версіями \\
+		\hline
+		\texttt{variables.tf} & Регіони, тип сервера, теги образів, шлях до сертифікатів \\
+		\hline
+		\texttt{main.tf} & Спільні значення: IP адміністратора, доменне ім'я, сертифікати \\
+		\hline
+		\texttt{aws.tf} & Сервер EC2, брандмауер, статична IP-адреса \\
+		\hline
+		\texttt{cloud-init/ server.yaml.tftpl} & Налаштування сервера при першому запуску \\
+		\hline
+		\texttt{azure.tf} & Група ресурсів, Log Analytics, середовище і три застосунки Container Apps \\
+		\hline
+		\texttt{outputs.tf} & Адреси карти, API, шлюзу, рою 3 і команда SSH \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Доменного імені в проєкті немає, а HTTPS-сертифікат Let's Encrypt видається лише на ім'я. Тому використано сервіс \texttt{sslip.io}: ім'я \texttt{16-170-102-113.sslip.io} розв'язується в адресу 16.170.102.113. Ім'я обчислюється з еластичної IP-адреси, яка створюється окремо від сервера і тому відома ще до нього:
+
+	\begin{minted}{terraform}
+		locals {
+		  server_ip = aws_eip.server.public_ip
+		  # sslip.io resolves "1-2-3-4.sslip.io" to 1.2.3.4
+		  domain = "${replace(local.server_ip, ".", "-")}.sslip.io"
+		}
+	\end{minted}
+
+	\subsection*{Сервер в AWS}
+
+	Сервер -- віртуальна машина \texttt{t3.small} (2 vCPU, 2~ГБ) з Ubuntu 26.04 у регіоні eu-north-1. Він не налаштовується вручну: при першому запуску cloud-init встановлює Docker, записує сертифікати шлюзу, конфігурацію Caddy і карти та файл Docker Compose, після чого запускає всі сервіси. Зміна шаблону cloud-init призводить до створення нового сервера, бо cloud-init виконується лише один раз.
+	
+	\newpage
+
+	Назовні відкрито лише те, що потрібно: \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{10.2cm}|}
+		\hline
+		\textbf{Порт} & \textbf{Звідки} & \textbf{Призначення} \\
+		\hline
+		22 & IP адміністратора & SSH; адреса визначається автоматично під час \texttt{tofu apply} \\
+		\hline
+		80, 443 & Будь-звідки & Caddy: HTTPS для карти і API CC, порт 80 -- для перевірки Let's Encrypt і перенаправлення на HTTPS \\
+		\hline
+		50051 & Будь-звідки & Шлюз; пропускає лише клієнтів із сертифікатом, підписаним нашим центром сертифікації \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Порт 8080 CC і Redis залишаються всередині Docker-мережі. Порт шлюзу відкрито для всіх, бо застосунки Container Apps у середовищі Consumption не мають фіксованих вихідних адрес; захист тут забезпечує mTLS, а не брандмауер. Додатково ввімкнено IMDSv2 -- доступ до метаданих сервера лише з токеном, що захищає облікові дані AWS на сервері від підробки запитів.
+
+	Caddy сам отримує й оновлює сертифікат Let's Encrypt і розподіляє запити: \texttt{/api/*} і \texttt{/swagger} -- до CC, решта -- до карти. Карта викладача звертається до API CC з браузера, тому її конфігурація вказує HTTPS-адресу через Caddy:
+
+	\begin{minted}{text}
+		16-170-102-113.sslip.io {
+		    handle /api/* {
+		        reverse_proxy communication-control:8080
+		    }
+		    handle /swagger* {
+		        reverse_proxy communication-control:8080
+		    }
+		    handle {
+		        reverse_proxy map-client:80
+		    }
+		}
+	\end{minted}
+
+	\subsection*{Рої в Azure Container Apps}
+
+	Azure Container Apps -- це керована платформа для контейнерів: опис застосунку містить образ, ресурси, змінні оточення і секрети, а платформа запускає, перезапускає і логує контейнери. Створено середовище \texttt{hivemind} у регіоні germanywestcentral із робочим профілем Consumption, у якому оплачуються лише секунди роботи контейнерів. Логи контейнерів надходять у робочу область Log Analytics.
+
+	Рій -- це симуляція зі станом, тому кожен застосунок має рівно одну репліку: нуль реплік зупинив би рій, а дві створили б два рої з однаковим ідентифікатором. Кожному рою виділено 0.25~vCPU і 0.5~ГБ пам'яті.
+
+	\begin{minted}{terraform}
+		resource "azurerm_container_app" "grpc_hive" {
+		  for_each = local.grpc_hives # "1", "2" with start points
+		  name     = "hive-${each.key}"
+		  ...
+		  secret {
+		    name  = "hive-pem"
+		    value = file("${var.certs_dir}/hive-${each.key}.pem")
+		  }
+		  template {
+		    min_replicas = 1
+		    max_replicas = 1
+		    container {
+		      image  = local.image
+		      cpu    = 0.25
+		      memory = "0.5Gi"
+		      env {
+		        name        = "HIVEMIND_LINK__GATEWAY__TLS__CERT"
+		        secret_name = "hive-pem"
+		      }
+		      ...
+		    }
+		  }
+		}
+	\end{minted}
+
+	Рої 1 і 2 не мають входу (ingress): вони лише підключаються до шлюзу, і викликати їх ззовні неможливо. Рій 3 має зовнішній HTTPS-вхід з сертифікатом, яким керує Azure, і доступний за адресою \texttt{hive-3.<домен середовища>}; CC викликає його команди саме там.
+
+	\subsection*{Що довелося змінити в коді}
+
+	Перенесення в хмару виявило кілька відмінностей від локального запуску, і кожна потребувала зміни коду роя або конфігурації. \\
+	
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{11cm}|}
+		\hline
+		\textbf{Проблема} & \textbf{Рішення} \\
+		\hline
+		Рої звертаються до шлюзу за IP-адресою, а його сертифікат видано на ім'я \texttt{cc-gateway} & Параметр \texttt{tls.domain}: ім'я, з яким звіряється сертифікат сервера, незалежно від адреси в URL \\
+		\hline
+		Рій 3 слухає порт 5149, а CC має викликати його на порту 443 входу Container Apps & Параметр \texttt{cc.callback\_port}: порт, який рій повідомляє CC при підключенні \\
+		\hline
+	\end{tabular}
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{11cm}|}
+		\hline
+		Середовище Consumption не підтримує монтування секретів файлами & Поля \texttt{tls.ca}, \texttt{tls.cert}, \texttt{tls.key} приймають або шлях до файлу, або сам PEM зі змінної оточення \\
+		\hline
+		HTTP-клієнт роя був зібраний без підтримки TLS, тож рій 3 не міг підключитися до CC по HTTPS & Увімкнено rustls у reqwest із криптопровайдером ring -- тим самим, що вже використовує tonic \\
+		\hline
+		Container Apps недоступні в регіоні denmarkeast, дозволеному студентською підпискою & Обрано germanywestcentral (Франкфурт) \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Помилку з TLS у HTTP-клієнті не можна було помітити локально, бо там CC працює по HTTP. Під час вибору криптографічної бібліотеки враховано, що rustls потребує одного криптопровайдера на процес: якби reqwest приніс власний (aws-lc-rs), а tonic -- ring, rustls не зміг би вибрати між ними. Тому reqwest підключено без власного провайдера, а провайдер ring встановлюється явно при створенні клієнта:
+
+	\begin{minted}{rust}
+		/// rustls needs one process-wide crypto provider for HTTPS: ring, the one
+		/// tonic uses too. Installing it twice is harmless (the second call fails).
+		fn install_crypto_provider() {
+		    let _ = rustls::crypto::ring::default_provider().install_default();
+		}
+	\end{minted}
+
+	Підтримка PEM у змінних оточення розпізнає сам PEM за маркером \texttt{-{}-{}-{}-{}-BEGIN}, тож локальні конфігурації з шляхами до файлів продовжують працювати без змін:
+
+	\begin{minted}{rust}
+		/// The PEM itself, or the content of the file it names.
+		fn pem(value: &str) -> anyhow::Result<Vec<u8>> {
+		    if value.trim_start().starts_with("-----BEGIN") {
+		        Ok(value.as_bytes().to_vec())
+		    } else {
+		        fs::read(value).with_context(|| format!("cannot read {value}"))
+		    }
+		}
+	\end{minted}
+
+	Кожну зміну покрито тестом: наприклад, тест \texttt{behind\_an\_ingress\_the\_hive\_gives\_cc\_the\_public\_port} перевіряє, що CC отримує порт 443 замість реального.
+
+	\subsection*{Перевірка розгорнутої системи}
+
+	Після \texttt{tofu apply} усі три рої підключилися до CC з першої спроби. Список роїв у CC через HTTPS API показує, як кожен з них підключений:
+
+	\begin{minted}{text}
+		HiveID  Schema  HiveIP                                           HivePort
+		1       http    cc-gateway                                       6001
+		2       http    cc-gateway                                       6000
+		3       https   hive-3.calmsmoke-6cabd937.germanywestcentral.    443
+		                azurecontainerapps.io
+	\end{minted}
+
+	Для роїв 1 і 2 адресою вказано шлюз, і кожен має свій порт, на якому шлюз приймає команди від CC для цього роя. Рій 3 вказав свою публічну адресу в Azure і порт 443.
+
+	\image{9.2cm}{encrypt}
+	
+	\image{5cm}{azure}
+
+	Команди надсилались через HTTPS client API CC: \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{7.6cm}|}
+		\hline
+		\textbf{Запит} & \textbf{Відповідь} & \textbf{Результат} \\
+		\hline
+		\texttt{PATCH /hive} (Move, рої 1, 2, 3) & 202 & Усі три у стані Move, швидкість 5~км/год \\
+		\hline
+		\texttt{POST /hive/stop} (рої 1, 2, 3) & 202 & Усі три у стані Stop, швидкість 0 \\
+		\hline
+		\texttt{POST /interference} (зона 0.5~км) & 200 & Команду SetInterference отримали всі три рої \\
+		\hline
+	\end{tabular}
+	
+	\vspace{1em}
+
+	Журнал шлюзу на сервері показує команди в сесіях роїв 1 і 2 і час їх виконання -- від надходження команди від CC до відповіді роя з Azure: 27--56~мс, тобто час проходження між Стокгольмом і Франкфуртом туди й назад разом з обробкою.
+
+	\begin{minted}{text}
+		INFO session{hive_id=2}: cc_gateway::commands: command command="Stop" status=200 elapsed_ms=27
+		INFO session{hive_id=1}: cc_gateway::commands: command command="Stop" status=200 elapsed_ms=56
+		INFO session{hive_id=2}: cc_gateway::commands: command command="SetInterference" status=200 elapsed_ms=27
+		INFO session{hive_id=1}: cc_gateway::commands: command command="SetInterference" status=200 elapsed_ms=30
+	\end{minted}
+
+	Логи роїв доступні в Log Analytics запитом мовою KQL:
+
+	\begin{minted}{text}
+		ContainerAppConsoleLogs_CL
+		| where Log_s has 'command executed'
+		| summarize n = count() by ContainerAppName_s
+	\end{minted}
+
+	Запит повернув по три виконані команди для кожного з роїв \texttt{hive-1}, \texttt{hive-2}, \texttt{hive-3}.
+
+	\image{6cm}{azure-logs}
+
+	Окремо перевірено захист: порти 8080 і 6379 сервера закриті, HTTP перенаправляється на HTTPS (код 308), сертифікат сайту виданий Let's Encrypt, а клієнт без сертифіката отримує від шлюзу TLS-помилку \texttt{certificate required} ще до будь-якого gRPC-виклику. Вхід рою 3 використовує сертифікат, виданий Microsoft на домен середовища Container Apps.
+
+	\subsection*{Вартість і прибирання}
+
+	Сервер EC2 коштує близько \$0.7 на добу, три рої в Container Apps -- близько \$1.5 на добу понад безкоштовний ліміт. Оскільки все описано кодом, середовище піднімається командою \texttt{tofu apply} за кілька хвилин, тож тримати його постійно немає потреби: після демонстрації воно видаляється командою \texttt{tofu destroy}, а відсутність залишкових ресурсів перевіряється в обох хмарах.
+
+	\subsection*{Підсумок виконаних вимог}
+
+	Нижче наведено, як розгортання закриває вимоги цієї роботи і нефункціональні вимоги варіанту. \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{11cm}|}
+		\hline
+		\textbf{Вимога} & \textbf{Як виконано} \\
+		\hline
+		Розгортання на сторонньому сервері & IaaS (AWS EC2) для CC і шлюзу, CaaS (Azure Container Apps) для роїв \\
+		\hline
+		Комунікація по HTTPS & Карта і API CC через Caddy з Let's Encrypt; рій 3 по HTTPS в обидва боки \\
+		\hline
+		gRPC (додатково) & Рої 1 і 2 через HiveLink з mTLS між хмарами \\
+		\hline
+		Логування & Логи роїв у Log Analytics, шлюзу -- у Docker на сервері \\
+		\hline
+		Відтворюваність & Інфраструктура як код (OpenTofu), образи з CI з тегом коміту \\
+		\hline
+	\end{tabular} \\
+
+	\subsection*{Висновок}
+
+	У ході роботи систему розгорнуто у двох хмарах. Communication Control викладача, карта і шлюз працюють на віртуальній машині в AWS за Caddy з сертифікатом Let's Encrypt, а рої -- як керовані контейнери в Azure Container Apps. Уся інфраструктура описана на OpenTofu і створюється або видаляється однією командою, а сервер налаштовується автоматично через cloud-init.
+
+	Розгортання підтвердило, що обидва способи зв'язку роя працюють через публічний інтернет: рої 1 і 2 -- через gRPC-шлюз із взаємним TLS, рій 3 -- напряму по HTTPS в обидва боки. Команди Move, Stop і SetInterference через HTTPS API доходять до всіх роїв. Назовні відкрито лише HTTPS і порт шлюзу, захищений сертифікатами клієнтів.
+	
+	Таким чином, система виконує всі функціональні вимоги HM-1 -- HM-9 і додаткові вимоги щодо gRPC, HTTPS, OpenTelemetry і мови Rust у реальному розподіленому середовищі.
+	
+\end{document}
