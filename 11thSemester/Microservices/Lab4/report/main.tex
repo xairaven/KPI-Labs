@@ -1,0 +1,399 @@
+\documentclass[14pt, a4paper]{extreport}
+
+\usepackage{kpi-lab}
+\usepackage{array}
+\input{data}
+
+\begin{document}
+	\pagenumbering{gobble}
+	
+	\begin{titlepage}
+		\begin{center}
+			\normalsize
+			Національний технічний університет України\\
+			«Київський політехнічний інститут імені Ігоря Сікорського» \\[0.5em]
+			Факультет інформатики та обчислювальної техніки\\
+			Кафедра обчислювальної техніки
+			
+			\vfill
+			
+			{\large \textbf{ЗВІТ}\\[0.5em]}
+			{з лабораторної роботи №\LabNumber \\}
+			{з дисципліни <<\CourseTitle>>}
+			
+			\vspace{2em}
+			
+			{\textbf{<<\Topic>>}}
+			
+			\vspace{1em}
+			
+			{\textbf{Варіант -- \Variant}}
+			
+			\vfill
+			
+			\begin{flushright}
+				Виконав: \\ студент \CourseNumber{} курсу, групи \StudentGroup \\
+				\StudentName \\[1em]
+				Перевірив: \\ \Teacher
+			\end{flushright}
+			
+			\vfill
+			
+			\begin{flushright}
+				Дата здачі: \DTMtoday
+			\end{flushright}
+			
+			\vspace{5em}
+			КИЇВ -- \ReportYear
+		\end{center}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{2}
+	
+	\subsection*{Загальне завдання} 
+	
+	Треба реалізувати емулятор Hive Mind на мові програмування Python/GoLang/C++/\textit{Rust}. Застосунок має задовольняти всім функціональним і нефункціональним вимогам описаним нижче. В якості Communication Control має бути використаний вже розроблений і
+	розгорнутий модуль. Реалізувати протокол комунікації на RPC/Socket (не REST/HTTP).
+	
+	Застосунок призначений для моделювання одночасної взаємодії з кількома роями дронів, що передбачає підключення до дронів, відображення їх місцеположення на інтерактивній мапі та передачу команд управління. З метою оптимізації структури мережі дронів, вона моделюється через один головний дрон (мастер-дрон).
+	
+	\image{6cm}{variant/diagram-hive}
+	
+	Архітектура рішення складається з двох основних підсистем:
+	
+	\begin{itemize}
+		\item \textbf{Центр комунікації} -- включає систему управління комунікацією, модуль візуалізації на мапі та шину даних для отримання подій із системи.
+		
+		\item \textbf{Емулятор рою дронів} \texttt{(Hive 1, ... n) } -- відповідає за симуляцію роботи кожного рою.
+	\end{itemize}
+	
+	\image{6cm}{variant/diagram-component}
+	
+	Частини системи мають комунікувати через HTTPS протокол (додатково за бажанням може бути розроблена комунікація по gRPC протоколу).
+	
+	\textbf{Функціональні вимоги до застосунку за варіантом:} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		HM-1 & HiveMind при старті має ініціювати підключення до центру керування відправивши запит на підключення. & Якщо не вдалось встановити підключення до центру керування, то система має продовжувати відправляти запити з певним інтервалом допоки підключення не буде встановлене. \\
+		\hline
+		
+		\hline
+		HM-2 & У відповідь на ініціалізацію підключення, центр комунікацій поверне початковий стан системи. Він має бути збережений в системі і використовуватись для подальших розрахунків. & Координати області полігону (GPS), початкові координати рою (GPS), початкова висота рою, його швидкість, інтервал оновлення телеметрії, ping-інтервал. \\
+		\hline
+		
+		\hline
+		HM-3 & HiveMind має відправляти поточний стан системи зі заданим інтервалом на центр керування. & Поточна GPS координата в рамках полігону, швидкість, висота​, стан (Стоп, Переміщення, Помилка)​. \\
+		\hline
+		
+		\hline
+		HM-4 & HiveMind має надавати \texttt{endpoint} для отримання команд від центру керування & Стоп, Перемістись в координати, Надай телеметрію, Онови стан зон дії РЕБу​. \\
+		\hline
+		
+		\hline
+		HM-5 & При отриманні команди <<Переміститись в координати>> система має почати емуляцію руху зі заданою швидкістю. Стан системи змінюється на <<Рух>>. &  \\
+		\hline
+		
+		\hline
+		HM-6 & При отриманні команди <<Стоп>> система має припинити рух і перейти в стан <<Стоп>>. & \\
+		\hline
+		
+		\hline
+		HM-7 & При отриманні команди <<надати телеметрію>> система відправляє поточний стан системи (див. HM-3). & \\
+		\hline
+	\end{tabular} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		HM-8 & HiveMind має надавати \texttt{endpoint} для реалізації Ping механізму. Центр комунікації буде посилати запит на перевірку підключення. & \\
+		\hline
+		
+		\hline
+		HM-9 & HiveMind має посилати Ping запит на центр керування з заданим інтервалом. Якщо центр комунікації не відповідає впродовж 10 запитів, то рій переходить в стан <<Помилка>> і намагається ініціювати нове підключення. & \\
+		\hline
+	\end{tabular} \\
+	
+	\textbf{Нефункціональні вимоги застосунку:}
+	
+	\begin{itemize}
+		\item Система має реалізовувати систему логування (в файл або \texttt{stdout}) з різними рівнями логування (\texttt{INFO}, \texttt{DEBUG}, \texttt{ERROR}, тощо). Додатковим плюсом буде реалізація системи логування і APM за допомогою Open Telemetry протоколу;
+		
+		\item Комунікація має бути реалізована за допомогою протоколу HTTPS (додатково можна реалізувати протокол gRPC);
+		
+		\item Додаткові бали будуть нараховані у випадку реалізації HiveMind на GoLang, C++
+		або \textit{Rust}.
+	\end{itemize}
+	
+	\newpage
+	
+	\subsection*{Завдання роботи}
+	
+	Реалізувати відправку телеметрії за розкладом та відправку телеметрії за запитом.
+	
+	\section*{Хід роботи.}
+
+	Метою роботи є реалізація механізму телеметрії: відправки поточного стану роя до Communication Control (далі -- CC) за розкладом (HM-3) і за запитом (HM-7). Після попередніх робіт рій уже підключався до CC, перевіряв зв'язок, виконував команди і рухався, але CC не знав, де рій перебуває, тож карта викладача його руху не показувала. У цій роботі додано задачу телеметрії, два способи запросити телеметрію позачергово, реакцію на ситуацію, коли CC <<забув>> рій, а також APM-метрики обох сервісів і дашборд у Grafana, що закриває додаткову вимогу щодо APM через OpenTelemetry.
+
+	\subsection*{Що надсилається}
+
+	Телеметрія -- це запит \texttt{POST /api/v1/hive/telemetry} у форматі CC викладача: ідентифікатор роя, координати, швидкість (км/год, 0 у стані Stop), висота (км) і стан числом (1 -- Stop, 2 -- Move, 3 -- Error). У режимі gRPC рій надсилає те саме повідомлення шлюзу викликом \texttt{SendTelemetry}, а шлюз пересилає його в CC.
+
+	\begin{minted}{json}
+		{"HiveID": "1", "Location": {"Latitude": 48.71936, "Longitude": 38.091354},
+		 "Speed": 180, "Height": 1, "State": 2}
+	\end{minted}
+
+	Відправка однакова для обох транспортів: метод \texttt{Caller::send\_telemetry} обирає gRPC або HTTP і розрізняє дві помилки -- <<CC не знає роя>> (gRPC \texttt{NOT\_FOUND} або HTTP 404) і будь-яку іншу.
+
+	\subsection*{Телеметрія за розкладом (HM-3)}
+
+	Інтервал береться з відповіді CC на підключення (\texttt{TelemetryIntervalMs}, 30~с) або з конфігурації (\texttt{overrides.telemetry\_interval}, зручно для демонстрацій). Інтервал менший за 100~мс підвищується до 100~мс: функція \texttt{tokio::time::interval} з нульовим інтервалом завершує програму аварійно, тож нуль від CC інакше <<поклав>> би рій. Перша телеметрія надсилається одразу після підключення, щоб рій з'явився на карті без 30-секундної паузи.
+
+	Задача телеметрії працює всередині сесії, бо їй потрібен зв'язок з CC цієї сесії, паралельно з читанням стріму команд і пінгуванням CC. Вона чекає на будь-що з двох -- наступний такт розкладу або запит на позачергову відправку:
+
+	\begin{minted}{rust}
+		loop {
+		    let reply = tokio::select! {
+		        _ = ticker.tick() => None,                       // HM-3: on schedule
+		        Some(reply) = requests.0.recv() => reply,         // HM-7: on request
+		    };
+		    let Some(telemetry) = hive.update(|hive| hive.telemetry()) else { continue };
+		    let result = caller.send_telemetry(&telemetry).await;
+		    let forgotten = matches!(result, Err(SendError::Forgotten));
+		    // ... answer the requester, if any
+		    if forgotten {
+		        return Forgotten; // CC does not know the hive: connect again
+		    }
+		}
+	\end{minted}
+
+	\subsection*{Телеметрія за запитом (HM-7)}
+
+	Методичні вказівки формулюють HM-7 так: <<при отриманні команди „надати телеметрію“ система відправляє поточний стан системи>>. Тому команда \texttt{GetTelemetry} обробляється двічі: рій відповідає на неї своєю телеметрією (так CC отримує стан у відповіді на HTTP-запит) і, крім того, надсилає телеметрію в CC звичайним запитом. CC викладача такої команди не надсилає, тому рій має і власний ендпоінт \texttt{POST /api/v1/telemetry}: він надсилає телеметрію негайно і повертає те, що прийняв CC.  \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{12.6cm}|}
+		\hline
+		\textbf{Відповідь} & \textbf{Коли} \\
+		\hline
+		200 & Телеметрію надіслано; в тілі -- надіслані дані \\
+		\hline
+		503 & Рій зараз не підключений до CC \\
+		\hline
+		502 & CC або шлюз відхилили телеметрію \\
+		\hline
+		504 & Відповіді немає протягом 5~с \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Запити на позачергову відправку надходять до задачі телеметрії через канал (\texttt{mpsc}), створений один раз на весь час роботи роя, тож він переживає перепідключення. Ендпоінт разом із запитом передає одноразовий канал (\texttt{oneshot}), у який задача кладе результат; команда \texttt{GetTelemetry} результату не чекає. Це той самий патерн <<запит -- відповідь через канали>>, що й у шлюзі.
+
+	\subsection*{CC <<забув>> рій}
+
+	Якщо CC відповідає на телеметрію 404, він не знає такого роя -- наприклад, оператор видалив його. Сесія завершується, і рій підключається знову. На відміну від втрати зв'язку (стан Error, HM-9), тут зв'язок справний, тому рій переходить у стан Connecting, як і визначено діаграмою станів у першій роботі. Політ при цьому не переривається: ціль і маршрут зберігаються.
+
+	Перевірка на системі викладача показала, що CC зберігає рої в Redis, тому перезапуск контейнера CC не призводить до 404: після перезапуску CC пам'ятає рій. Відповідь 404 виникає лише після видалення роя через \texttt{DELETE /api/v1/client/hive/\{id\}}.
+
+	\subsection*{APM-метрики}
+
+	Обидва сервіси експортують метрики через OpenTelemetry разом із трейсами і логами (налаштування з другої роботи). Затримки записуються в гістограми, з яких Grafana рахує перцентилі; стан роя -- у <<спостережувані>> метрики (observable gauge), значення яких SDK зчитує зі стану роя під час кожного експорту. \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{6.2cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{7cm}|}
+		\hline
+		\textbf{Метрика} & \textbf{Тип} & \textbf{Зміст} \\
+		\hline
+		\multicolumn{3}{|c|}{\textbf{hivemind}} \\
+		\hline
+		\texttt{hive.\allowbreak cc.\allowbreak request.\allowbreak duration} & гістограма & Кожен запит до CC: \texttt{operation} (connect, ping, telemetry), \texttt{outcome} (ok, error, forgotten) \\
+		\hline
+		\texttt{hive.commands} & лічильник & Команди від CC: \texttt{command}, \texttt{outcome} \\
+		\hline
+		\texttt{hive.state} & gauge & 0 Connecting, 1 Stop, 2 Move, 3 Error \\
+		\hline
+		\texttt{hive.failed\_pings} & gauge & Невдалі ping поспіль (10 -- Error) \\
+		\hline
+		\texttt{hive.route.remaining} & gauge & Відстань до цілі вздовж маршруту, км \\
+		\hline
+		\texttt{hive.speed}, \texttt{hive.zones} & gauge & Швидкість, км/год; кількість відомих зон РЕБ \\
+		\hline
+		\multicolumn{3}{|c|}{\textbf{cc-gateway}} \\
+		\hline
+		\texttt{gateway.\allowbreak command.\allowbreak duration} & гістограма & Команда CC -- шлюз -- рій -- CC (CC-11): \texttt{command}, \texttt{status} \\
+		\hline
+		\texttt{gateway.\allowbreak cc.\allowbreak request.\allowbreak duration} & гістограма & Запити шлюзу до CC: connect, telemetry, probe \\
+		\hline
+		\texttt{gateway.sessions} & gauge & Підключені рої \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Стандартні межі гістограм OpenTelemetry (0, 5, 10, 25, \ldots, 10\,000) розраховані на мілісекунди; для значень у секундах майже кожен запит потрапив би в перший інтервал, і перцентилі були б безглуздими. Тому обидва сервіси використовують спільні межі від $\approx$1мс до $\approx$10с:
+
+	\begin{minted}{rust}
+		pub const LATENCY_BUCKETS_S: [f64; 13] =
+		    [0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0];
+
+		meter.f64_histogram("hive.cc.request.duration")
+		    .with_unit("s")
+		    .with_boundaries(LATENCY_BUCKETS_S.to_vec())
+		    .build();
+	\end{minted}
+
+	Вимірювання розміщено в одному місці для обох транспортів: у методах \texttt{Link::connect}, \texttt{Caller::ping} і \texttt{Caller::send\_telemetry} роя та в допоміжній функції шлюзу, що обгортає кожен виклик CC. У Prometheus метрики отримують імена на кшталт \texttt{hive\_cc\_request\_duration\_seconds\_bucket}, а атрибути \texttt{service.name} та \texttt{service.instance.id} -- мітки \texttt{job} та \texttt{instance}.
+
+	\subsection*{Дашборд}
+
+	Дашборд <<HiveMind Emulator>> зберігається в репозиторії як JSON (\texttt{infra/observability/dashboards/hivemind.json}) і підвантажується в Grafana автоматично: файл налаштувань провайдера дашбордів монтується в каталог налаштувань Grafana контейнера LGTM, тож після \texttt{just observability-up} дашборд одразу доступний. 
+	
+	\image{6cm}{grafana} 
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{14.7cm}|}
+		\hline
+		\textbf{Ряд} & \textbf{Панелі} \\
+		\hline
+		Рої & Кількість сесій; стан у часі (Connecting, Stop, Move, Error різними кольорами); відстань до цілі; невдалі ping із порогом 10; швидкість; кількість зон РЕБ \\
+		\hline
+		APM & Перцентилі p50 і p95 команд за типом; команди за секунду за HTTP-статусом; p95 запитів роя до CC за операцією; помилки роя за секунду; p95 запитів шлюзу до CC; виконані команди; телеметрія за секунду \\
+		\hline
+		Логи & Попередження та помилки обох сервісів (Loki) \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Змінна \texttt{hive} угорі дашборда фільтрує панелі за ідентифікатором роя.
+
+	\image{6cm}{apm}	
+
+	\subsection*{Тестування}
+
+	Кількість тестів роя зросла до 58 (усього в проєкті -- 107). Нові інтеграційні тести запускають справжні шлюз і рій, а CC замінюють HTTP-сервером \texttt{wiremock}:
+
+	\begin{itemize}
+		\item телеметрія за розкладом: за секунду з інтервалом 100~мс CC отримує щонайменше 8 повідомлень; перше збігається з очікуваним JSON;
+		\item перша телеметрія отримує 404 -- рій підключається вдруге і має стан Connected, а не Error;
+		\item \texttt{POST /api/v1/telemetry} повертає 200, а CC отримує рівно одну додаткову телеметрію;
+		\item команда \texttt{GetTelemetry} через шлюз приводить до відправки телеметрії в CC;
+		\item у прямому режимі телеметрія йде одразу в CC.
+	\end{itemize}
+
+	\begin{minted}{text}
+		$ just ci
+		     Summary [   1.509s] 107 tests run: 107 passed, 1 skipped
+		advisories ok, bans ok, licenses ok, sources ok
+	\end{minted}
+
+	\subsection*{Перевірка на працюючій системі}
+
+	Систему викладача і Grafana LGTM запущено в Docker Compose, шлюз і рій -- на хості з експортом телеметрії OpenTelemetry. Для наочності швидкість роя -- 180~км/год, інтервал телеметрії -- 2~с.
+
+	\textbf{1. CC бачить рій одразу після підключення} -- телеметрія надіслана без очікування інтервалу:
+
+	\begin{minted}{text}
+		$ curl -s localhost:8080/api/v1/client/hive/1
+		{"HiveID":"1","HiveIP":"host.docker.internal","HivePort":6000,"HiveSchema":"http",
+		 "Telemetry":{"HiveID":"1","Location":{"Latitude":48.7195,"Longitude":38.0927},
+		              "Speed":0,"Height":1,"State":1,"Timestamp":"2026-12-06T15:09:14..."}}
+	\end{minted}
+
+	\textbf{2. Рух за розкладом.} Після команди Move з карти CC отримує нову точку кожні 2~с: стан Move, швидкість 180~км/год, близько 100~м за інтервал:
+
+	\begin{minted}{text}
+		PATCH /api/v1/client/hive -> 202
+		{'Location': {'Latitude': 48.71936,  'Longitude': 38.091354}, 'Speed': 180, 'State': 2, ...15:09:18}
+		{'Location': {'Latitude': 48.719223, 'Longitude': 38.090008}, 'Speed': 180, 'State': 2, ...15:09:20}
+		{'Location': {'Latitude': 48.719086, 'Longitude': 38.088657}, 'Speed': 180, 'State': 2, ...15:09:22}
+	\end{minted}
+
+	\textbf{3. Телеметрія за запитом:}
+
+	\begin{minted}{text}
+		$ curl -s -X POST localhost:5149/api/v1/telemetry
+		{"HiveID":"1","Location":{"Latitude":48.71908650122027,"Longitude":38.08865879227793},
+		 "Speed":180.0,"Height":1.0,"State":2} -> 200
+	\end{minted}
+
+	\textbf{4. CC забув рій.} Рій видалено через клієнтський API CC; наступна телеметрія отримала 404, рій підключився знову з першої спроби і продовжив політ:
+
+	\begin{minted}{text}
+		DELETE /api/v1/client/hive/1 -> 200
+		WARN hivemind::telemetry: telemetry not delivered
+		     error=Communication Control does not know the hive
+		WARN hivemind::session: session ended, reconnecting
+		     reason=Communication Control does not know the hive
+		INFO hivemind::session: connected attempts=1
+		{'connection': 'Connected', 'motion': 'Move', 'connections': 2}
+	\end{minted}
+	
+	\image{7cm}{map}
+
+	\textbf{5. Метрики.} Запити всіх панелей дашборда перевірено через API Prometheus і Loki -- кожна панель отримує дані: \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{7.8cm}|>{\raggedright\arraybackslash}p{7.8cm}|}
+		\hline
+		\textbf{Панель} & \textbf{Значення} \\
+		\hline
+		Сесії шлюзу; стан роя & 1; 2 (Move) \\
+		\hline
+		Відстань до цілі; невдалі ping & 0,76~км; 0 \\
+		\hline
+		Швидкість; зони РЕБ & 180~км/год; 2 \\
+		\hline
+		Рій -- CC, p95: connect, telemetry, ping & 97~мс, 59~мс, 20~мс \\
+		\hline
+		Шлюз -- CC, p95: telemetry, connect, probe & 9,6~мс, 4,9~мс, 4,8~мс \\
+		\hline
+		Помилки роя & \texttt{telemetry forgotten} після видалення роя \\
+		\hline
+		Телеметрія за секунду & 0,6 (інтервал 2~с плюс запити) \\
+		\hline
+		Логи & <<telemetry not delivered>>, <<session ended, reconnecting>> \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Різниця між затримками роя і шлюзу до CC показує ціну ланки gRPC з mTLS між роєм і шлюзом: близько 10--50~мс на тестовій машині, причому найбільша частка припадає на встановлення з'єднання (connect).
+
+	\subsection*{Відповідність завданню}
+
+	Вимоги лабораторної роботи і те, як їх виконано: \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{11cm}|}
+		\hline
+		\textbf{Вимога} & \textbf{Реалізація} \\
+		\hline
+		Телеметрія за розкладом (HM-3) & Задача сесії з інтервалом від CC або з конфігурації; перша відправка одразу; обидва транспорти \\
+		\hline
+		Телеметрія за запитом (HM-7) & Команда \texttt{GetTelemetry} (відповідь і відправка в CC), ендпоінт \texttt{POST /api/v1/telemetry} \\
+		\hline
+		Стійкість & 404 від CC -- перепідключення без переривання польоту; захист від нульового інтервалу \\
+		\hline
+		APM через OpenTelemetry (додатково) & Гістограми затримок, лічильники, метрики стану; дашборд Grafana, що підвантажується автоматично \\
+		\hline
+	\end{tabular} \\
+
+	\subsection*{Висновок}
+
+	У ході роботи реалізовано механізм телеметрії. Рій надсилає свій стан до Communication Control з інтервалом, отриманим від CC, починаючи одразу після підключення, а також за запитом -- у відповідь на команду \texttt{GetTelemetry} і через власний ендпоінт. Відправка однакова для обох способів зв'язку, а позачергові запити доходять до задачі телеметрії через канал, що переживає перепідключення. Відповідь 404 від CC розпізнається як <<CC забув рій>>: рій підключається знову, не перериваючи польоту, і не переходить у стан Error, бо зв'язок справний.
+
+	Додатково реалізовано APM на основі OpenTelemetry: гістограми затримок усіх запитів роя і шлюзу до CC та команд від CC до роя, лічильники команд і метрики стану роя. Для гістограм підібрано межі інтервалів під реальні значення, без чого перцентилі були б неінформативними. Дашборд Grafana зберігається в репозиторії і підвантажується автоматично; він показує стан роїв, затримки, помилки і журнали в одному місці.
+
+	Перевірка на системі викладача підтвердила, що CC бачить рух роя з точністю до інтервалу телеметрії, що рій відновлюється після видалення з CC, а метрики дозволили виміряти ціну проміжної ланки gRPC із mTLS. Попутно з'ясовано, що CC зберігає рої в Redis і переживає власний перезапуск без втрати даних про рої. Наступний крок -- розгортання системи на сторонньому сервері.
+	
+\end{document}
