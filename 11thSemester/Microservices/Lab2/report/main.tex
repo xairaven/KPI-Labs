@@ -1,0 +1,463 @@
+\documentclass[14pt, a4paper]{extreport}
+
+\usepackage{kpi-lab}
+\usepackage{array}
+\input{data}
+
+\begin{document}
+	\pagenumbering{gobble}
+	
+	\begin{titlepage}
+		\begin{center}
+			\normalsize
+			Національний технічний університет України\\
+			«Київський політехнічний інститут імені Ігоря Сікорського» \\[0.5em]
+			Факультет інформатики та обчислювальної техніки\\
+			Кафедра обчислювальної техніки
+			
+			\vfill
+			
+			{\large \textbf{ЗВІТ}\\[0.5em]}
+			{з лабораторної роботи №\LabNumber \\}
+			{з дисципліни <<\CourseTitle>>}
+			
+			\vspace{2em}
+			
+			{\textbf{<<\Topic>>}}
+			
+			\vspace{1em}
+			
+			{\textbf{Варіант -- \Variant}}
+			
+			\vfill
+			
+			\begin{flushright}
+				Виконав: \\ студент \CourseNumber{} курсу, групи \StudentGroup \\
+				\StudentName \\[1em]
+				Перевірив: \\ \Teacher
+			\end{flushright}
+			
+			\vfill
+			
+			\begin{flushright}
+				Дата здачі: \DTMtoday
+			\end{flushright}
+			
+			\vspace{5em}
+			КИЇВ -- \ReportYear
+		\end{center}
+	\end{titlepage}
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{2}
+	
+	\subsection*{Загальне завдання} 
+	
+	Треба реалізувати емулятор Hive Mind на мові програмування Python/GoLang/C++/\textit{Rust}. Застосунок має задовольняти всім функціональним і нефункціональним вимогам описаним нижче. В якості Communication Control має бути використаний вже розроблений і
+	розгорнутий модуль. Реалізувати протокол комунікації на RPC/Socket (не REST/HTTP).
+	
+	Застосунок призначений для моделювання одночасної взаємодії з кількома роями дронів, що передбачає підключення до дронів, відображення їх місцеположення на інтерактивній мапі та передачу команд управління. З метою оптимізації структури мережі дронів, вона моделюється через один головний дрон (мастер-дрон).
+	
+	\image{6cm}{variant/diagram-hive}
+	
+	Архітектура рішення складається з двох основних підсистем:
+	
+	\begin{itemize}
+		\item \textbf{Центр комунікації} -- включає систему управління комунікацією, модуль візуалізації на мапі та шину даних для отримання подій із системи.
+		
+		\item \textbf{Емулятор рою дронів} \texttt{(Hive 1, ... n) } -- відповідає за симуляцію роботи кожного рою.
+	\end{itemize}
+	
+	\image{6cm}{variant/diagram-component}
+	
+	Частини системи мають комунікувати через HTTPS протокол (додатково за бажанням може бути розроблена комунікація по gRPC протоколу).
+	
+	\textbf{Функціональні вимоги до застосунку за варіантом:} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Вимога} & \textbf{Коментар} \\
+		\hline
+		
+		\hline
+		HM-1 & HiveMind при старті має ініціювати підключення до центру керування відправивши запит на підключення. & Якщо не вдалось встановити підключення до центру керування, то система має продовжувати відправляти запити з певним інтервалом допоки підключення не буде встановлене. \\
+		\hline
+		
+		\hline
+		HM-2 & У відповідь на ініціалізацію підключення, центр комунікацій поверне початковий стан системи. Він має бути збережений в системі і використовуватись для подальших розрахунків. & Координати області полігону (GPS), початкові координати рою (GPS), початкова висота рою, його швидкість, інтервал оновлення телеметрії, ping-інтервал. \\
+		\hline
+		
+		\hline
+		HM-3 & HiveMind має відправляти поточний стан системи зі заданим інтервалом на центр керування. & Поточна GPS координата в рамках полігону, швидкість, висота​, стан (Стоп, Переміщення, Помилка)​. \\
+		\hline
+		
+		\hline
+		HM-4 & HiveMind має надавати \texttt{endpoint} для отримання команд від центру керування & Стоп, Перемістись в координати, Надай телеметрію, Онови стан зон дії РЕБу​. \\
+		\hline
+		
+		\hline
+		HM-5 & При отриманні команди <<Переміститись в координати>> система має почати емуляцію руху зі заданою швидкістю. Стан системи змінюється на <<Рух>>. &  \\
+		\hline
+		
+		\hline
+		HM-6 & При отриманні команди <<Стоп>> система має припинити рух і перейти в стан <<Стоп>>. & \\
+		\hline
+		
+		\hline
+		HM-7 & При отриманні команди <<надати телеметрію>> система відправляє поточний стан системи (див. HM-3). & \\
+		\hline
+	\end{tabular} \\
+	
+	\noindent
+	\begin{tabular}{|p{1.9cm}|p{8.5cm}|p{6.5cm}|}
+		\hline
+		HM-8 & HiveMind має надавати \texttt{endpoint} для реалізації Ping механізму. Центр комунікації буде посилати запит на перевірку підключення. & \\
+		\hline
+		
+		\hline
+		HM-9 & HiveMind має посилати Ping запит на центр керування з заданим інтервалом. Якщо центр комунікації не відповідає впродовж 10 запитів, то рій переходить в стан <<Помилка>> і намагається ініціювати нове підключення. & \\
+		\hline
+	\end{tabular} \\
+	
+	\textbf{Нефункціональні вимоги застосунку:}
+	
+	\begin{itemize}
+		\item Система має реалізовувати систему логування (в файл або \texttt{stdout}) з різними рівнями логування (\texttt{INFO}, \texttt{DEBUG}, \texttt{ERROR}, тощо). Додатковим плюсом буде реалізація системи логування і APM за допомогою Open Telemetry протоколу;
+		
+		\item Комунікація має бути реалізована за допомогою протоколу HTTPS (додатково можна реалізувати протокол gRPC);
+		
+		\item Додаткові бали будуть нараховані у випадку реалізації HiveMind на GoLang, C++
+		або \textit{Rust}.
+	\end{itemize}
+	
+	\newpage
+	
+	\subsection*{Завдання роботи}
+	
+	Треба реалізувати каркас застосунку: сервіс, який надає API для запитів, читає параметри Communication Control з конфігу, під'єднується до Communication Control, реалізує механізм Health Check.
+	
+	\section*{Хід роботи.}
+
+	Метою роботи є реалізація каркасу емулятора HiveMind за архітектурою, спроєктованою в першій лабораторній роботі: двох сервісів на мові Rust -- роя \texttt{hivemind} і протокольного шлюзу \texttt{cc-gateway}, -- які читають параметри Communication Control (далі -- CC) з конфігурації, підключаються до CC, перевіряють зв'язок в обидва боки (Health Check) і надають власний API. Разом із каркасом реалізовано все, на чому будуватимуться наступні роботи: протокол HiveLink на gRPC із взаємною TLS-автентифікацією, логування і APM через OpenTelemetry, прямий HTTP-режим для буквального виконання вимог HM-4 і HM-8, а також автоматичні тести. Працездатність перевірено на запущеній системі викладача.
+
+	\subsection*{Структура проєкту}
+
+	Проєкт -- Cargo workspace з п'яти крейтів. Спільний код винесено в бібліотеки. \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{13.5cm}|}
+		\hline
+		\textbf{Крейт} & \textbf{Призначення} \\
+		\hline
+		\texttt{hive-protocol} & JSON-типи CC, згенерований gRPC-код HiveLink, перетворення між ними, HTTP-клієнт CC  \\
+		\hline
+		\texttt{hive-common} & Спостережуваність (OpenTelemetry), коректне завершення за сигналом \\
+		\hline
+		\texttt{hive-certs} & Власний центр сертифікації та сертифікати для mTLS (бібліотека і CLI) \\
+		\hline
+		\texttt{cc-gateway} & Протокольний шлюз: gRPC для роїв, HTTP для CC \\
+		\hline
+		\texttt{hivemind} & Емулятор роя \\
+		\hline
+	\end{tabular} \\
+
+	Для роботи з проєктом використано нові інструменти порівняно з попереднім проєктом:
+
+	\begin{itemize}
+		\item \textbf{just} -- виконавець задач: \texttt{just lint}, \texttt{just test}, \texttt{just deny}, \texttt{just certs}, \texttt{just ci} (усе, що виконуватиме CI);
+		\item \textbf{cargo-nextest} -- запуск тестів в окремих процесах паралельно. Це важливо, бо тести конфігурації змінюють змінні оточення;
+		\item \textbf{cargo-deny} -- перевірка залежностей: вразливості й покинуті крейти за базою RustSec, ліцензії, джерела, дублікати версій.
+	\end{itemize}
+
+	\newpage
+
+	Уже перший запуск \texttt{cargo deny} знайшов проблему: крейт \texttt{chrono} отримав статус <<unmaintained>> (RUSTSEC-2026-0543) без безпечної версії. Його замінено на \texttt{jiff}: мітки часу CC представлено типом \texttt{jiff::Timestamp}.
+
+	Лінти налаштовано на рівні workspace: групи \texttt{pedantic} і \texttt{nursery} Clippy, заборона \texttt{unwrap}, \texttt{expect}, \texttt{panic} та індексації поза тестами. Clippy під час роботи знайшов і змістовні помилки, наприклад \texttt{future}, який не можна було передавати між потоками, бо тіло HTTP-запиту не мало обмеження \texttt{Sync}.
+
+	\subsection*{Протокольний крейт}
+
+	\textbf{Типи CC.} Модуль \texttt{cc} точно повторює моделі з коду викладача (\texttt{DevOpsProject.Shared/Models}): імена полів у стилі PascalCase, стан рою -- число (\texttt{\#[serde(into = "u8\textquotedbl{}, try\_from = "u8")]}). Мітки часу .NET бувають із \texttt{Z}, зі зміщенням (\texttt{DateTime.Now}) або без зони взагалі, тому вони розбираються поблажливо: без зони час вважається UTC.
+
+	\textbf{Розбір команд.} Рій приймає команди і в реальному форматі CC, і у форматі методичних вказівок:
+
+	\begin{minted}{json}
+		{"commandType": "Move", "Destination": {"Latitude": 48.7, "Longitude": 38.07},
+		 "CommandType": 2, "Timestamp": "2026-12-05T12:00:00+02:00"}
+		{"commandType": "Move", "commandPayload": {"Lat": 48.7, "Lon": 38.07, "Height": 120},
+		 "timestamp": "2026-12-05T10:00:00Z"}
+	\end{minted}
+
+	Розбір відбувається у два етапи: спершу serde розбирає JSON у <<сирий>> перелік із полями обох форматів, потім перевірка будує єдину доменну команду. Решта коду бачить лише перевірений тип:
+
+	\begin{minted}{rust}
+		pub enum CommandKind {
+		    Move { destination: Location, height: Option<f64> },
+		    Stop { immediately: bool },
+		    GetTelemetry,
+		    SetInterference(Interference),
+		    DeleteInterference { id: Uuid },
+		}
+	\end{minted}
+
+	\textbf{gRPC.} Код HiveLink генерується з \texttt{proto/hivelink/v1/hivelink.proto} скриптом збирання (\texttt{build.rs}) за допомогою \texttt{tonic-prost-build}. Із контракту отримуються структури повідомлень (\texttt{oneof} стає звичайним Rust-enum'ом), клієнт \texttt{HiveLinkClient} і трейт \texttt{HiveLink}, який реалізує шлюз. Модуль \texttt{convert} перетворює типи CC на protobuf і назад. Тести перевіряють, що кожна команда, \texttt{ConnectAck} і телеметрія проходять перетворення <<туди й назад>> без втрат.
+
+	\subsection*{Конфігурація}
+
+	Параметри читаються шарами за допомогою \texttt{figment}: значення за замовчуванням, TOML-файл (шлях у \texttt{HIVEMIND\_CONFIG}) і змінні оточення з префіксом \texttt{HIVEMIND\_}, де \texttt{\_\_} позначає вкладеність. Файл необов'язковий: у контейнері достатньо змінних оточення.
+
+	\begin{minted}{toml}
+		[hive]
+		id = "1"
+		initial_location = { latitude = 48.7195, longitude = 38.0927 }
+
+		[link]
+		transport = "grpc"
+
+		[link.gateway]
+		url = "https://localhost:50051"
+		tls = { ca = "certs/ca.pem", cert = "certs/hive-1.pem", key = "certs/hive-1.key" }
+
+		[retry]
+		min_delay = "1s"
+		max_delay = "30s"
+	\end{minted}
+
+	Спосіб зв'язку з CC описано enum'ом, тому некоректну комбінацію (gRPC без налаштувань шлюзу) неможливо навіть записати -- рій не запуститься і назве поле, якого бракує:
+
+	\begin{minted}{rust}
+		#[serde(tag = "transport", rename_all = "lowercase")]
+		pub enum LinkConfig {
+		    Grpc { gateway: GatewayConfig },
+		    Http { cc: CcConfig },
+		}
+	\end{minted}
+
+	Одруківки в назвах полів відхиляються (\texttt{deny\_unknown\_fields}). Тести конфігурації (\texttt{figment::Jail}) виявили особливість figment: значення змінних оточення розбираються як TOML, тому \texttt{HIVEMIND\_HIVE\_\_ID=1} перетворювався на число. Ідентифікатори роїв у CC -- рядки, тому поле приймає обидва варіанти.
+
+	Шлюз налаштовується так само (\texttt{GATEWAY\_*}): адреса gRPC-сервера, файли TLS, адреса CC, а також адреса й діапазон портів, на які CC викликає рої.
+
+	\subsection*{Спостережуваність}
+
+	Крейт \texttt{hive-common} налаштовує один \texttt{tracing}-підписник із кількома шарами. Логи з рівнями завжди виводяться в \texttt{stdout} (рівень задає \texttt{RUST\_LOG}), а якщо задано \texttt{OTEL\_EXPORTER\_OTLP\_ENDPOINT}, усі три сигнали OpenTelemetry надсилаються протоколом OTLP:
+
+	\begin{itemize}
+		\item \textbf{трейси} -- span-и лише власних крейтів, щоб не трасувати бібліотеки і самі запити експорту;
+		\item \textbf{логи} -- усі, крім логів бібліотек, що відправляють телеметрію (інакше кожна відправка породжувала б нові логи); кожен лог містить \texttt{trace\_id} span-а, в якому його записано;
+		\item \textbf{метрики} -- інструменти \texttt{opentelemetry::global::meter}; шлюз уже записує гістограму \texttt{gateway.command.duration} -- час виконання команди на рої (APM, вимога CC-11).
+	\end{itemize}
+
+	Кожен сигнал має атрибути \texttt{service.name}, \texttt{service.version} і \texttt{service.instance.id} (ідентифікатор роя), за якими рої розрізняються в Grafana. Для розробки піднімається Grafana LGTM (OpenTelemetry Collector, Loki, Tempo, Prometheus, Grafana) командою \texttt{just observability-up}.
+	
+	\image{10cm}{loki-trace}
+	
+	Коректне завершення реалізовано маркером скасування (\texttt{CancellationToken}), який скасовується сигналом SIGINT або SIGTERM -- кожна задача стежить за ним і завершується сама, а залишки телеметрії відправляються з буферів.
+
+	\subsection*{Сертифікати та mTLS}
+
+	Утиліта \texttt{hive-certs} (бібліотека \texttt{rcgen} і CLI на \texttt{clap}) створює власний центр сертифікації, серверний сертифікат шлюзу з DNS-іменами та IP-адресами, на які підключаються рої, і клієнтський сертифікат для кожного роя з полем CN, що дорівнює ідентифікатору роя. Приватні ключі записуються з правами \texttt{0600}, наявні файли без \texttt{-{}-force} не перезаписуються, каталог \texttt{certs/} виключено з git.
+
+	\begin{minted}{text}
+		$ just certs
+		$ openssl x509 -in certs/gateway.pem -noout -subject -ext subjectAltName,extendedKeyUsage
+		subject=CN=gateway, O=HiveMind Emulator
+		X509v3 Subject Alternative Name:
+		    DNS:localhost, DNS:cc-gateway, IP Address:127.0.0.1
+		X509v3 Extended Key Usage:
+		    TLS Web Server Authentication
+		$ openssl x509 -in certs/hive-1.pem -noout -subject
+		subject=CN=1, O=HiveMind Emulator
+		$ openssl verify -CAfile certs/ca.pem certs/gateway.pem certs/hive-1.pem
+		certs/gateway.pem: OK
+		certs/hive-1.pem: OK
+	\end{minted}
+
+	Інтеграційний тест виконує справжнє TLS-рукостискання через tonic і перевіряє, що сервер приймає лише клієнта з сертифікатом нашого центру, відхиляє клієнта без сертифіката і з сертифікатом іншого центру, а клієнт, у свою чергу, не довіряє серверу з чужим сертифікатом. Автентифікація, отже, взаємна.
+
+	\subsection*{Протокольний шлюз cc-gateway}
+
+	Шлюз приймає рої по gRPC і для CC виглядає як звичайний рій. Компоненти: конфігурація, HTTP-клієнт CC, визначення роя за сертифікатом (\texttt{x509-parser}), реєстр сесій, gRPC-сервіс і обробник команд від CC.
+
+	\textbf{Підключення роя.} Шлюз читає CN клієнтського сертифіката і порівнює його з \texttt{hive\_id} у повідомленні \texttt{Connect}: рій не може видати себе за інший, і CC про таку спробу навіть не дізнається. Далі шлюз резервує порт для роя, відкриває на ньому HTTP-слухача (ще до реєстрації: CC може надіслати команду одразу), реєструє рій у CC з адресою шлюзу і цим портом і відповідає роєві \texttt{ConnectAck} з початковим станом.
+
+	\textbf{Команди від CC (request-reply).} CC надсилає команду на порт роя; шлюз присвоює їй \texttt{correlation\_id}, кладе в стрім роя і чекає на відповідь з тим самим ідентифікатором:
+
+	\begin{minted}{rust}
+		let (id, reply) = self.link.pending.register(); // correlation ID + oneshot
+		self.link.outbound.send(Ok(command_message(command, id.clone()))).await?;
+		match tokio::time::timeout(self.reply_timeout, reply).await {
+		    Ok(Ok(reply)) => from_reply(reply),        // 200 + telemetry
+		    Ok(Err(_)) => answer(SERVICE_UNAVAILABLE), // session ended
+		    Err(_) => {
+		        self.link.pending.forget(&id);
+		        answer(GATEWAY_TIMEOUT)                // no reply in time
+		    },
+		}
+	\end{minted}
+
+	\textbf{Перевірка зв'язку.} На ping роя шлюз відповідає лише після успішного запиту до CC (\texttt{GET /api/v1/client/area}), тому рій вимірює доступність саме CC. У зворотному напрямку шлюз пінгує кожен рій з інтервалом від CC і після 10 запитів без відповіді закриває сесію (CC-9).
+
+	\textbf{Сесія} складається з трьох задач (HTTP-слухач, pinger, читання стріму) зі спільним станом і власним маркером скасування. Під час перевірки на живій системі знайдено помилку: після SIGTERM шлюз не завершувався, бо коректне завершення tonic чекає на закінчення всіх запитів, а стрім сесії нескінченний. Виправлення -- маркери сесій зроблено дочірніми від маркера завершення сервера; регресійний тест перевіряє, що шлюз із відкритою сесією зупиняється, і без виправлення цей тест падає.
+
+	\subsection*{Емулятор HiveMind}
+
+	\textbf{Стан роя} має одного власника (\texttt{SharedHive}, спільний для задач): стан з'єднання (Connecting, Connected, Error), стан руху, позиція, висота, швидкість, область, зони РЕБ, лічильник невдалих ping. Він працює з типами CC і не залежить від способу зв'язку. Під час першого підключення рій бере стартову точку з конфігурації (або центр області), після перепідключення залишається на місці.
+
+	\textbf{Спосіб зв'язку} представлено переліком: через шлюз (gRPC + mTLS) або напряму до CC (HTTP). Усе вище цього рівня -- цикл підключення, перевірка зв'язку, обробка команд -- спільне.
+
+	\textbf{Цикл з'єднання (HM-1, HM-9).} Підключення повторюється необмежено з експоненційною затримкою і випадковою добавкою (jitter) за допомогою бібліотеки \texttt{backon}:
+
+	\begin{minted}{rust}
+		let backoff = ExponentialBuilder::default()
+		    .with_min_delay(config.retry.min_delay)   // 1 s
+		    .with_max_delay(config.retry.max_delay)   // 30 s
+		    .with_jitter()
+		    .without_max_times();                     // HM-1: never give up
+		let connected = (|| link.connect(&hive_id))
+		    .retry(backoff)
+		    .notify(|error, delay| warn!(%error, ?delay, "cannot connect, retrying"))
+		    .await;
+	\end{minted}
+
+	Після підключення рій зберігає початковий стан (HM-2) і паралельно обслуговує стрім (відповідає на ping шлюзу -- HM-8, на команди -- телеметрією) та пінгує CC з інтервалом від CC. Після 10 невдалих ping поспіль сесія завершується, стан стає Error, і рій знову підключається (HM-9). Відмова через неправильний сертифікат логується як ERROR, мережеві помилки -- як WARN.
+
+	\textbf{Локальний API:} \texttt{GET /api/v1/ping} (HM-8, відповідь \texttt{\{"Status": "OK\textquotedbl{}, "Timestamp\textquotedbl{}, "HiveID"\}}), \texttt{GET /api/v1/state} (повний стан роя), а в прямому режимі -- \texttt{POST /api/v1/command} (HM-4), куди CC надсилає команди сам. API запускається до реєстрації, щоб повідомити CC свій фактичний порт.
+
+	Вплив команд на рій (рух, зупинка, зони РЕБ) -- предмет третьої лабораторної роботи; зараз на кожну команду рій відповідає своєю телеметрією.
+	
+	\newpage
+
+	\subsection*{Тестування}
+
+	Автоматичні тести охоплюють усі крейти, крім \texttt{hive-common}, робота якого перевірялася на живій системі: \\ 
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{10.4cm}|}
+		\hline
+		\textbf{Крейт} & \textbf{Тестів} & \textbf{Що перевіряють} \\
+		\hline
+		\texttt{hive-protocol} & 19 & Реальні JSON CC, обидва формати команд, мітки часу .NET, перетворення <<туди й назад>> \\
+		\hline
+		\texttt{hive-certs} & 7 & Випуск сертифікатів, справжнє mTLS-рукостискання \\
+		\hline
+		\texttt{cc-gateway} & 23 & Конфігурація, реєстр, підключення, телеметрія, ping, request-reply, коди 400/504, закриття порту, 10 пропущених ping, завершення з відкритою сесією \\
+		\hline
+		\texttt{hivemind} & 19 & Конфігурація, стан, повтори до появи шлюзу, ping в обидва боки, Error і перепідключення, чужий сертифікат, прямий HTTP-режим \\
+		\hline
+	\end{tabular}
+
+	\vspace{1em}
+
+	Інтеграційні тести запускають справжній шлюз і справжній рій з mTLS у межах одного процесу, а CC замінюють HTTP-сервером \texttt{wiremock}, якому задаються відповіді і в якого після тесту перевіряються отримані запити. Оскільки nextest запускає тести паралельно, а шлюз справді відкриває порти, кожен тест має власний діапазон портів.
+
+	\begin{minted}{text}
+		$ just ci
+		cargo fmt --check
+		cargo clippy --workspace --all-targets -- -D warnings
+		cargo nextest run --workspace
+		     Summary [   1.731s] 68 tests run: 68 passed, 0 skipped
+		cargo deny check --hide-inclusion-graph
+		advisories ok, bans ok, licenses ok, sources ok
+		protoc -I proto --descriptor_set_out=/dev/null proto/hivelink/v1/hivelink.proto
+	\end{minted}
+
+	\subsection*{Перевірка на працюючій системі}
+
+	Систему викладача (Redis, CC, карта) запущено в Docker Compose (\texttt{just emulator-up}); шлюз і рій -- на хості. Щоб CC із контейнера міг викликати шлюз, сервісу CC додано \texttt{extra\_hosts: host.docker.internal:host-gateway}.
+
+	\begin{minted}{bash}
+		just certs && just emulator-up
+		GATEWAY_CONFIG=config/gateway.example.toml \
+		GATEWAY_CALLBACK__HOST=host.docker.internal cargo run -p cc-gateway
+		HIVEMIND_CONFIG=config/hivemind.example.toml cargo run -p hivemind
+	\end{minted}
+
+	\newpage
+
+	Рій зареєструвався в CC через шлюз:
+
+	\begin{minted}{text}
+		cc_gateway::service: hive connected port=6000 version=0.1.0 sessions=1
+		hivemind::session: connected attempts=1
+		hivemind::session: initial state stored ping_interval=15s
+		$ curl -s localhost:8080/api/v1/client/hive
+		[{"HiveID":"1","HiveIP":"host.docker.internal","HivePort":6000,
+		  "HiveSchema":"http","Telemetry":null}]
+	\end{minted}
+
+	\image{8cm}{logs-after-reconnection}
+
+	Команди, надіслані через клієнтський API CC (так само, як із карти), пройшли весь ланцюжок CC -- шлюз -- рій -- CC приблизно за 3~мс, а CC опублікував події в шину Redis:
+
+	\begin{minted}{text}
+		PATCH /api/v1/client/hive -> 202
+		POST /api/v1/client/hive/stop -> 202
+		POST /api/v1/client/interference -> 200
+		cc_gateway::commands: command command="Move" status=200 elapsed_ms=3
+		cc_gateway::commands: command command="Stop" status=200 elapsed_ms=3
+		cc_gateway::commands: command command="SetInterference" status=200 elapsed_ms=3
+		hivemind::session: command received command="Move"
+		redis HiveChannel:
+		{"IsSuccessfullySent":true,"Destination":{"Latitude":48.71,"Longitude":38.08},"HiveID":"1"}
+		{"IsImmediateStop":true,"StopTimestamp":"0001-01-01T00:00:00","HiveID":"1"}
+	\end{minted}
+	
+	\newpage
+
+	\textbf{Health Check (HM-9).} Рій запущено з інтервалом ping 1~с, після чого контейнер CC зупинено. Через 10 невдалих ping рій перейшов у стан Error і почав перепідключатися зі зростаючою затримкою; після запуску CC рій підключився знову і залишився в тій самій точці:
+
+	\begin{minted}{text}
+		{'connection': 'Error', 'failed_pings': 10, 'connections': 1, ...}
+		WARN session ended, reconnecting reason=10 pings without an answer
+		WARN cannot connect, retrying error=gateway refused: ... unavailable
+		INFO connected attempts=4
+		{'connection': 'Connected', 'failed_pings': 0, 'connections': 2,
+		 'position': {'Latitude': 48.7195, 'Longitude': 38.0927}}
+	\end{minted}
+
+	\image{14cm}{api-call}
+
+	Перезапуск шлюзу: старий процес закрив сесію і завершився, рій побачив розрив, перепідключився до нового шлюзу, і команди знову доходять.
+
+	\textbf{Прямий режим.} Рій 2 запущено з \texttt{HIVEMIND\_LINK\_\_TRANSPORT=http}: він зареєструвався з власною адресою, і CC сам викликав його \texttt{POST /api/v1/command}:
+
+	\begin{minted}{text}
+		{"HiveID":"2","HiveIP":"host.docker.internal","HivePort":5150,"HiveSchema":"http"}
+		PATCH /hive -> 202     hivemind::commands: command received command="Move"
+		POST /hive/stop -> 202 hivemind::commands: command received command="Stop"
+	\end{minted}
+
+	\subsection*{Відповідність завданню}
+
+	Вимоги лабораторної роботи і те, як їх виконано: \\
+
+	\noindent
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{10.6cm}|}
+		\hline
+		\textbf{Вимога} & \textbf{Реалізація} \\
+		\hline
+		Сервіс, що надає API & \texttt{/api/v1/ping}, \texttt{/api/v1/state}, \texttt{/api/v1/command} (прямий режим); gRPC HiveLink у шлюзі \\
+		\hline
+		Параметри CC з конфігурації & TOML + змінні оточення (\texttt{figment}), типізована перевірка на старті \\
+		\hline
+		Під'єднання до CC & Через шлюз (gRPC + mTLS) або напряму (HTTP); необмежені повтори з backoff і jitter (HM-1); збереження початкового стану (HM-2) \\
+		\hline
+		Health Check (ping) & Рій пінгує CC, 10 невдач -- Error і перепідключення (HM-9); ping-ендпоінт роя (HM-8); шлюз пінгує рої (CC-9) \\
+		\hline
+		Логування, APM (додатково) & Логи з рівнями, трейси, логи і метрики через OpenTelemetry \\
+		\hline
+		HTTPS / gRPC (додатково) & gRPC із взаємною TLS-автентифікацією \\
+		\hline
+	\end{tabular} \\
+
+	\subsection*{Висновок}
+
+	У ході роботи реалізовано каркас емулятора HiveMind: протокольний шлюз \texttt{cc-gateway} і рій \texttt{hivemind} на Rust. Рій читає параметри CC з шаруватої конфігурації, підключається до CC через шлюз по gRPC зі взаємною TLS-автентифікацією або напряму по HTTP, повторює підключення необмежено з експоненційною затримкою, зберігає початковий стан і перевіряє зв'язок в обидва боки: після 10 невдалих ping переходить у стан Error і підключається знову. Шлюз розв'язує ключову проблему архітектури -- CC викладача розуміє лише HTTP і не передає ідентифікатор роя в командах -- виділенням окремого порту кожному рою і патерном request-reply з ідентифікаторами кореляції.
+
+	Нефункціональні вимоги закрито разом із додатковими: логування з рівнями, трейси, логи і метрики через OpenTelemetry з переглядом у Grafana, захищений канал gRPC із перевіркою, що рій користується саме своїм сертифікатом. 
+
+	Перевірка на запущеній системі викладача підтвердила сумісність: рій реєструється в CC, команди з карти доходять до роя за кілька мілісекунд, а сценарії зупинки CC і перезапуску шлюзу відпрацьовують без ручного втручання. Саме жива перевірка виявила помилку із завершенням шлюзу, яку модульні тести не ловили; її виправлено і закріплено регресійним тестом. Каркас готовий до наступних робіт: реалізації руху і команд та відправки телеметрії.
+	
+\end{document}
