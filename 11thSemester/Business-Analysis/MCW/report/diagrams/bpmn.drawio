@@ -1,0 +1,101 @@
+<mxfile host="Electron" agent="Mozilla/5.0">
+  <diagram id="xaivolt_pro_bpmn" name="BPMN XaiVolt Pro B2B">
+    <mxGraphModel dx="1264" dy="756" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lane_engineer" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontStyle=1;startSize=40;strokeWidth=2;" value="Сервісний інженер" vertex="1">
+          <mxGeometry height="220" width="1220" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_remote_fix" parent="lane_engineer" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#fff2cc;strokeColor=#d6b656;" value="Можливе&lt;br&gt;віддалене&lt;br&gt;вирішення?" vertex="1">
+          <mxGeometry height="100" width="120" x="540" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="task_send_cmd" parent="lane_engineer" style="rounded=1;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#ffffff;" value="Відправка команди&lt;br&gt;Factory Reset" vertex="1">
+          <mxGeometry height="60" width="140" x="940" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5_yes" edge="1" parent="lane_engineer" source="gw_remote_fix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0;entryY=0.5;" target="task_send_cmd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_yes" connectable="0" parent="edge5_yes" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Так" vertex="1">
+          <mxGeometry relative="1" x="-0.3" y="-2" as="geometry">
+            <mxPoint x="8" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="task_plan_visit" parent="lane_engineer" style="rounded=1;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#f8cecc;strokeColor=#b85450;" value="Планування фізичного&lt;br&gt;виїзду на об&#39;єкт" vertex="1">
+          <mxGeometry height="50" width="140" x="660" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6_no" edge="1" parent="lane_engineer" source="gw_remote_fix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0;entryY=0.5;" target="task_plan_visit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_no" connectable="0" parent="edge6_no" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Ні" vertex="1">
+          <mxGeometry relative="1" x="-0.8" y="2" as="geometry">
+            <mxPoint x="6" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="end_visit" parent="lane_engineer" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=4;fillColor=#f8cecc;strokeColor=#b85450;verticalLabelPosition=bottom;verticalAlign=top;" value="Заплановано&lt;br&gt;сервісний виїзд" vertex="1">
+          <mxGeometry height="30" width="30" x="860" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="edge10" edge="1" parent="lane_engineer" source="task_plan_visit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0;entryY=0.5;" target="end_visit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_platform" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;fontStyle=1;startSize=40;strokeWidth=2;" value="B2B Платформа XaiVolt Pro" vertex="1">
+          <mxGeometry height="160" width="1220" x="40" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="task_route_cmd" parent="lane_platform" style="rounded=1;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#ffffff;" value="Маршрутизація команди&lt;br&gt;на пристрій" vertex="1">
+          <mxGeometry height="60" width="160" x="930" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_device" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;fontStyle=1;startSize=40;strokeWidth=2;" value="Апаратний контролер (Об&#39;єкт)" vertex="1">
+          <mxGeometry height="160" width="1220" x="40" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="start_error" parent="lane_device" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=2;fillColor=#d5e8d4;strokeColor=#82b366;verticalLabelPosition=bottom;verticalAlign=top;" value="Виникнення&lt;br&gt;апаратної помилки" vertex="1">
+          <mxGeometry height="30" width="30" x="70" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="task_exec_cmd" parent="lane_device" style="rounded=1;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#ffffff;" value="Виконання команди&lt;br&gt;дистанційного скидання" vertex="1">
+          <mxGeometry height="60" width="160" x="930" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="end_remote" parent="lane_device" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;strokeWidth=4;fillColor=#d5e8d4;strokeColor=#82b366;verticalLabelPosition=bottom;verticalAlign=top;" value="Проблему&lt;br&gt;вирішено віддалено" vertex="1">
+          <mxGeometry height="30" width="30" x="1140" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="edge9" edge="1" parent="lane_device" source="task_exec_cmd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0;entryY=0.5;" target="end_remote">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="task_send_err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#ffffff;" value="Фіксація та відправка&lt;br&gt;коду помилки" vertex="1">
+          <mxGeometry height="60" width="140" x="200" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="task_create_ticket" parent="1" style="rounded=1;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#ffffff;" value="Створення тікета&lt;br&gt;у статусі &quot;Аварія&quot;" vertex="1">
+          <mxGeometry height="60" width="140" x="200" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="task_analyze" parent="1" style="rounded=1;whiteSpace=wrap;html=1;absoluteArcSize=1;arcSize=10;strokeWidth=2;fillColor=#ffffff;" value="Аналіз логів&lt;br&gt;помилки на дашборді" vertex="1">
+          <mxGeometry height="60" width="150" x="390" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" edge="1" parent="1" source="start_error" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0;entryY=0.5;" target="task_send_err">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" edge="1" parent="1" source="task_send_err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0.5;entryY=1;" target="task_create_ticket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" edge="1" parent="1" source="task_create_ticket" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0;entryY=0.5;" target="task_analyze">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="360" y="340" />
+              <mxPoint x="360" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge4" edge="1" parent="1" source="task_analyze" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0;entryY=0.5;" target="gw_remote_fix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge8" edge="1" parent="1" source="task_route_cmd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;entryX=0.5;entryY=0;" target="task_exec_cmd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ncxIlMqqwuT7q0BZmmVB-1" edge="1" parent="1" source="task_send_cmd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;" target="task_route_cmd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

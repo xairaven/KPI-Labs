@@ -1,0 +1,72 @@
+<mxfile host="app.diagrams.net" modified="2026-10-14T12:00:00.000Z" agent="Mozilla/5.0" version="21.0.0" type="device">
+  <diagram id="xaivolt_stakeholder_map" name="Stakeholder Map XaiVolt Pro">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="grid_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#325970;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="150" y="100" width="600" height="500" as="geometry" />
+        </mxCell>
+        <mxCell id="grid_v" value="" style="endArrow=none;html=1;strokeColor=#325970;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="450" y="600" as="sourcePoint" />
+            <mxPoint x="450" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="grid_h" value="" style="endArrow=none;html=1;strokeColor=#325970;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="150" y="350" as="sourcePoint" />
+            <mxPoint x="750" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="axis_y_label" value="&lt;b style=&quot;font-size: 18px;&quot;&gt;Вплив (Power)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;rotation=-90;" vertex="1" parent="1">
+          <mxGeometry x="30" y="330" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="axis_y_high" value="Високий" style="text;html=1;align=right;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#666666;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="axis_y_low" value="Низький" style="text;html=1;align=right;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#666666;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="60" y="570" width="80" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="axis_x_label" value="&lt;b style=&quot;font-size: 18px;&quot;&gt;Інтерес (Interest)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#325970;" vertex="1" parent="1">
+          <mxGeometry x="370" y="620" width="170" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="axis_x_low" value="Низький" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#666666;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="150" y="605" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="axis_x_high" value="Високий" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontColor=#666666;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="670" y="605" width="80" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="quad_tl" value="&lt;b style=&quot;font-size: 16px; color: #999999;&quot;&gt;Задовольняти&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color: #b3b3b3;&quot;&gt;(Keep Satisfied)&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="225" y="110" width="150" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="quad_tr" value="&lt;b style=&quot;font-size: 16px; color: #999999;&quot;&gt;Тісне співробітництво&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color: #b3b3b3;&quot;&gt;(Manage Closely)&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="505" y="110" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="quad_bl" value="&lt;b style=&quot;font-size: 16px; color: #999999;&quot;&gt;Моніторинг&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color: #b3b3b3;&quot;&gt;(Monitor)&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="240" y="540" width="120" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="quad_br" value="&lt;b style=&quot;font-size: 16px; color: #999999;&quot;&gt;Інформувати&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color: #b3b3b3;&quot;&gt;(Keep Informed)&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="535" y="540" width="130" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st_manager" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;Керівник сервісної&lt;br&gt;компанії&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i&gt;Замовник B2B&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#333333;arcSize=10;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="190" width="220" height="80" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="st_installer" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;Інсталятор /&lt;br&gt;Сервісний інженер&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i&gt;Ключовий користувач&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#333333;arcSize=10;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="420" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="st_client" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;Кінцевий клієнт&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;i&gt;Власник будинку&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#333333;arcSize=10;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="190" y="420" width="220" height="80" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
