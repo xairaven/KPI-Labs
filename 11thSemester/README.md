@@ -11,8 +11,9 @@
 
 1. Бізнес-аналіз в ІТ
 2. Інтеграція застосувань на основі мікросервісного підходу
-3. Проектування програмних систем для мобільних пристроїв
-4. Проектування розподілених систем
+3. Організація обробки потоків даних
+4. Проектування програмних систем для мобільних пристроїв
+5. Проектування розподілених систем
 
 Використовуйте розміщені матеріали **виключно** для самоперевірки.
 
@@ -21,5 +22,6 @@
 -------------- | ---------- | -----------------
 draw.io, Jira, Figma | [Бізнес-аналіз в ІТ](./Business-Analysis/) | IT Business Analysis
 Rust, Terraform | [Інтеграція застосувань на основі мікросервісного підходу](./Microservices/) | Microservice-Based Application Integration
+Scilab | [Організація обробки потоків даних](./Data-Stream-Processing/) | Organization of Data Stream Processing
 Rust, TypeScript, React | [Проектування програмних систем для мобільних пристроїв](./Mobile-Systems-Design/) | Designing Software Systems for Mobile Devices
 Rust, PostgreSQL | [Проектування розподілених систем](./Design-Distributed-Systems/) | Design of Distributed Systems
